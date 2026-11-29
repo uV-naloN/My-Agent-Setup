@@ -15,11 +15,13 @@ The cost of a change grows with every phase:
 
 So think hard early, and let the user correct you at each boundary before you go further. This skill covers the first two phases and ends at a hard stop before any logic.
 
-Three ideas drive everything:
+Four ideas drive everything:
 
 1. **The plan file is the contract.** Everything goes into one Markdown file; the chat only gets a pointer. When a decision changes, the file changes in the same reply, edited in place so each section reads as if the decision had always been there (history lives only in the `## Decision log`). The scaffold is built from the file, not from your memory, so re-read it from disk before each gate.
 2. **One decision ripples.** A changed error code touches the AC, DTOs, security, diagram and tests. When anything changes, follow it through every section, and grep the file for the old value before saying you're done. Partial updates are the main way this process fails.
 3. **Tests are the spec.** Every acceptance criterion and every security risk is proven by a test. Negative cases matter more than the happy path: each way a rule can fail is its own test, changing one condition from a shared valid baseline and asserting both the error *and* that nothing was written.
+
+4. **The plan is written for software engineers.** Technical and close to the system: real paths, class and function names, JSON frames, SQL columns, fixtures and assertions. Behaviour is explained in the chat reply and in answers, in the user's own words, not inside the plan.
 
 Scale to the feature. A new payment flow deserves every section in depth; a one-field change might need a few lines per step. Skip or merge what adds nothing, and say so.
 
@@ -43,17 +45,17 @@ Scale to the feature. A new payment flow deserves every section in depth; a one-
 
 ## Steps
 
-Run them in order; each depends on the one before. Load a step's reference file when you reach it, and its example only if you need to see the finished shape. Don't read them all up front.
+Run them in order; each depends on the one before. Load a step's reference file when you reach it, and its example only if you need to see the finished shape. Don't read them all up front. The plan file is written in **reading order**, not step order: Requirement, then Questions, Schema change and the Workflow diagram right under it, then the supporting detail (the "Plan §" column and `plan-template.md`).
 
-| Step | What to get right | Rules | Example |
-|---|---|---|---|
-| 1. Requirement | US + numbered Given/When/Then AC, unhappy paths, out of scope | [steps-1-3-understand.md](references/steps-1-3-understand.md) | [plan-1-3-understand.md](references/examples/plan-1-3-understand.md) |
-| 2. Codebase patterns | Look like the same team wrote it; cite file paths | ↑ | ↑ |
-| 3. Schema | The data it touches, relationships, any change (described, not applied) | ↑ | ↑ |
-| 4. Endpoints & DTOs | What each field *means* and where it maps | [steps-4-6-design.md](references/steps-4-6-design.md) | [plan-4-6-design.md](references/examples/plan-4-6-design.md) |
-| 5. Security | Only the risks that apply; each one gets a test | ↑ | ↑ |
-| 6. One diagram | How it runs, incl. error and security branches; must render | ↑ | ↑ |
-| 7. TDD plan | One baseline per rule, every way it can fail, coverage tables | [step-7-tdd-plan.md](references/step-7-tdd-plan.md) | [plan-7-tdd.md](references/examples/plan-7-tdd.md) |
-| 8. Questions | Real unknowns + assumptions with your default; then the update procedure on every answer round | [step-8-questions.md](references/step-8-questions.md) | [plan-8-questions.md](references/examples/plan-8-questions.md) |
-| Plan file headings | — | [plan-template.md](references/plan-template.md) | — |
-| 9. Scaffold · 10. Verification stop | Shape only, self-check against the plan, then stop for "verified" | [steps-9-10-scaffold.md](references/steps-9-10-scaffold.md) | [scaffold.md](references/examples/scaffold.md) |
+| Step | Plan § | What to get right | Rules | Example |
+|---|---|---|---|---|
+| 1. Requirement | §1 | US + numbered Given/When/Then AC, unhappy paths, out of scope | [steps-1-3-understand.md](references/steps-1-3-understand.md) | [plan-1-3-understand.md](references/examples/plan-1-3-understand.md) |
+| 2. Codebase patterns | — | Look like the same team wrote it; findings are cited in §6.1 and §8.0, not written as a section | ↑ | ↑ |
+| 3. Schema | §3 change · §5 existing | The data it touches, relationships, any change (described, not applied) | ↑ | ↑ |
+| 4. Approach, endpoint spec, DTO spec | §6 | General idea, files in flow order, matrix + JSON frames, JSON Schema ordered outside in, signatures | [steps-4-6-design.md](references/steps-4-6-design.md) | [plan-4-6-design.md](references/examples/plan-4-6-design.md) |
+| 5. Security | §7 | Only the risks that apply; each one gets a test | ↑ | ↑ |
+| 6. One diagram | §4 | How it runs, incl. error and security branches; must render | ↑ | ↑ |
+| 7. TDD plan | §8 | Harness, then one baseline per rule and every way it can fail, as Act / Assert tables | [step-7-tdd-plan.md](references/step-7-tdd-plan.md) | [plan-7-tdd.md](references/examples/plan-7-tdd.md) |
+| 8. Questions | §2 | Real unknowns + assumptions with your default; then the update procedure on every answer round | [step-8-questions.md](references/step-8-questions.md) | [plan-8-questions.md](references/examples/plan-8-questions.md) |
+| Plan file headings | — | — | [plan-template.md](references/plan-template.md) | — |
+| 9. Scaffold · 10. Verification stop | scaffold report | Shape only, self-check against the plan, then stop for "verified" | [steps-9-10-scaffold.md](references/steps-9-10-scaffold.md) | [scaffold.md](references/examples/scaffold.md) |

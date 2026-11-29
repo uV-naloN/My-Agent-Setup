@@ -1,6 +1,6 @@
 ## Step 8 — Questions and confirmations
 
-End with a numbered list of everything the user needs to decide or confirm, split into two groups:
+End with a numbered list of everything the user needs to decide or confirm. It goes in plan §2, **right under the requirement**, so the user answers it first. Split it into two groups:
 - **Questions**: genuine unknowns, such as business rules, edge cases, data ownership, security trade-offs (e.g. detailed error codes vs. hiding what exists), or what to do with existing data during a migration.
 - **Assumptions to confirm**: choices you made so the plan could proceed, so the user can just say "yes". Every assumption must have these three parts, each as its own labelled line:
   - **Context:** the situation in the code or requirement that forced a choice, with file:line evidence where it exists (what exists today, what constraint applies).
@@ -22,17 +22,17 @@ When the user answers, run the **Plan update procedure** below on the plan file.
 
 ## Plan update procedure
 
-Run this on **every** round of answers, including partial answers and later corrections, and whenever the user asks for a change at the Step 10 checkpoint. One decision usually ripples through several sections; a plan where §1 says one thing and §4 or §7 still says the old thing is the main way this skill fails, so do every step.
+Run this on **every** round of answers, including partial answers and later corrections, and whenever the user asks for a change at the Step 10 checkpoint. One decision usually ripples through several sections; a plan where §1 says one thing and §6 or §8 still says the old thing is the main way this skill fails, so do every step.
 
 1. **List the decisions.** Turn the user's message into one decision per question or assumption (Q1 → D1, A6–A12 → D6). "Use your default" is a decision too: the default you proposed. A question the user skipped stays open: say so and ask it again; don't guess it.
 2. **Trace the impact.** For each decision, walk this chain and note every section it touches. Skip a section only if you can say why it is unaffected:
-   `§1 US/AC + Out of scope → §3.1/3.2 schema → §3.3 migration → §4.1 files → §4.2 endpoints (status/errors) → §4.3 DTO fields, validation, error codes, error example → §5 security rows → §6 diagram branches → §7 test groups (baseline, ✅ edges, ❌ rows) → §7 coverage tables and test count → §8 questions`
-3. **Edit the plan file in place.** Apply every change from step 2 so each section reads as if the decision had been there from the start. No "Update:" notes at the bottom and no old and new versions side by side; history lives only in the Decision log. In §8, mark each answered item instead of deleting it: `~~4.~~ Answered → D4`. Update the status line: bump `vN`, keep the status `Draft — awaiting approval`.
-4. **Add Decision log rows.** One row per decision: `| D# | Question | Answer | What changed in the plan |`. "What changed" names exactly the sections edited in step 3, so a reviewer can check them. A decision that changes nothing still gets a row (`no change; confirms §4.3`).
+   `§1 US/AC + Out of scope → §5.1/5.2 schema → §3 migration → §6.1 files → §6.2 endpoint blocks (frames, errors) → §6.3 DTO schemas and column map → §6.4 scaffold signatures → §7 security rows → §4 diagram branches → §8 test groups (baseline, ✅ edges, ❌ rows) → §8 coverage tables and test count → §2 questions`
+3. **Edit the plan file in place.** Apply every change from step 2 so each section reads as if the decision had been there from the start. No "Update:" notes at the bottom and no old and new versions side by side; history lives only in the Decision log. In §2, mark each answered item instead of deleting it: `~~4.~~ Answered → D4`. Update the status line: bump `vN`, keep the status `Draft — awaiting approval`.
+4. **Add Decision log rows.** One row per decision: `| D# | Question | Answer | What changed in the plan |`. "What changed" names exactly the sections edited in step 3, so a reviewer can check them. A decision that changes nothing still gets a row (`no change; confirms §6.3`).
 5. **Re-read the plan file from disk and check it.** Don't trust your memory of the edit:
    - every section listed in step 2 really changed;
    - the old value is gone: search the file for it, e.g. `grep -n "COUPON_EXPIRED" <plan file>` must only hit the Decision log;
-   - every AC in §1 appears in the coverage table, every §5 risk has a test, and the test count in §7 matches the groups.
+   - every AC in §1 has tests in §8, every §7 risk has a test, and the test count in §8 matches the groups.
    Any miss: fix the file and check again. Never ask for approval while a check fails.
 6. **Reply in chat** with the new Decision log rows, the sync table (below), and a short list of the changed sections, plus the link to the plan file. Don't paste the whole plan again.
 
@@ -40,5 +40,5 @@ Sync table, one row per decision (see the worked example in `examples/plan-8-que
 
 | Decision | Sections that had to change | Updated in file? |
 |---|---|---|
-| D4 (Q4: one generic error) | §1 AC2, §4.1, §4.2, §4.3, §5 SEC6, §6, §7 G1 ❌1–3 | ✅ ✅ ✅ ✅ ✅ ✅ ✅ |
+| D4 (Q4: one generic error) | §1 AC2, §6.1, §6.2, §6.3, §7 SEC6, §4, §8 G1 ❌1–3 | ✅ ✅ ✅ ✅ ✅ ✅ ✅ |
 | Checks | old codes gone · all ACs covered · test count 55 → 56 | ✅ |

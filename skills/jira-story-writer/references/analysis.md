@@ -25,4 +25,4 @@ If a technical choice has a visible effect (e.g. "replies with search may be ~10
 
 Never rewrite the customer's requirement or swap their suggested approach for your own. Record it as given; if it doesn't fit the app, raise it in Step 1c with alternatives and let the customer decide.
 
-If the requirement is too thin to write even one meaningful story (e.g. "add payments"), start Step 1c with 2–4 focused questions instead of guessing.
+If the requirement is too thin to write even one meaningful story (e.g. "add payments"), start Step 1c with the highest-impact question and work through the remaining decisions one answer at a time.

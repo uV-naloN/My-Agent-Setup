@@ -3,13 +3,13 @@
 The scaffold creates the **shape** of the feature, with no behavior yet. This lets the user review structure, names, and wiring in real code before any logic exists, and it gives TDD a ready place to start: the tests exist and fail, and the next step is making them pass one by one.
 
 ### What the scaffold includes
-Re-read the plan file from disk first, and build from **its latest version** (with every Decision log change applied), not from the plan as it first appeared in the chat. Create exactly the files listed in "Files affected" (Step 4.1), and nothing else:
+Re-read the plan file from disk first, and build from **its latest version** (with every Decision log change applied), not from the plan as it first appeared in the chat. Create exactly the files listed in "Files affected" (plan §6.1), and nothing else:
 
 | Part | Include | Leave out (TODO) |
 |---|---|---|
-| Migration file | The file with the DDL from Step 3.3, named per convention | **Do not run it.** No DB writes |
+| Migration file | The file with the DDL from plan §3 Schema Change, named per convention | **Do not run it.** No DB writes |
 | Entities / models | New fields, column mappings, relationships, the `version` field | Domain methods with rules |
-| DTOs | All fields, types, and declarative validation (`@NotBlank`, `@Size`, `@Pattern`), with each field's meaning from Step 4.3 as a doc comment | Mapping logic |
+| DTOs | All fields, types, and declarative validation (`@NotBlank`, `@Size`, `@Pattern`), with each field's meaning from plan §6.3 (the JSON Schema `description`) as a doc comment | Mapping logic |
 | Error codes | New enum entries / constants | — |
 | Controller / routes | Endpoint mappings, HTTP method, path, auth principal parameter, `@Valid`, security annotations from Step 5 (e.g. `@RateLimited`), delegation to the service | Any `if`, calculation, or query |
 | Service / handler | Public method signatures; constructor-injected dependencies | Method bodies: throw a not-implemented error |
@@ -22,7 +22,7 @@ Re-read the plan file from disk first, and build from **its latest version** (wi
   `// TODO: reject an expired coupon — 422 COUPON_EXPIRED, order unchanged`
   Use the plain `TODO:` tag so `grep -rn "TODO:"` lists all the remaining work; the link from each TODO to its AC / SEC / test group goes in the scaffold report's TODO map, not in the code.
 - **Not-implemented errors**, by language: Java/Kotlin `throw new UnsupportedOperationException("TODO: ...")`, C# `throw new NotImplementedException()`, TypeScript `throw new Error("Not implemented: ...")`, Python `raise NotImplementedError("...")`, Go `panic("not implemented: ...")`.
-- **Tests are Red on purpose.** Each test method body contains the planned Given / When / Then and Demonstrates as comments (behavior only, no group or AC numbers), and then fails explicitly: `fail("TODO: not implemented")`, `assert False`, `expect.fail(...)`, or `t.Fatal(...)`. Don't skip or disable them, because skipped tests look green and hide missing work. Keep the shared baseline setup as a TODO in the group's setup method.
+- **Tests are Red on purpose.** Each test method body contains the planned Act and Assert as comments (no group or AC numbers), and then fails explicitly: `fail("TODO: not implemented")`, `assert False`, `expect.fail(...)`, or `t.Fatal(...)`. Don't skip or disable them, because skipped tests look green and hide missing work. Keep the shared baseline setup as a TODO in the group's setup method.
 - **Follow the Step 2 patterns exactly**: same folders, naming, annotations, dependency injection style, and error types.
 - **It must compile/build.** Run the project's compile or type-check (`mvn -q compile test-compile`, `tsc --noEmit`, `go build ./...`, `dotnet build`, `python -m compileall`). If it doesn't compile, fix the scaffold, not by adding logic. Running the test suite is fine: every new test should fail, and every existing test should still pass.
 - **Still not allowed:** running migrations, writing to any database, installing new dependencies (if one is needed, ask first), `git commit`/`push`, or editing files outside the "Files affected" list. If a file not on the list must change for the build to compile, stop and ask.
@@ -45,10 +45,10 @@ Compare the scaffold against the approved plan, and report each check as ✅ or 
 
 | # | Check | How |
 |---|---|---|
-| V1 | Every file in "Files affected" exists, and no extra files were created or modified (the plan file and the scaffold report file are the only allowed extras) | `git status` / `git diff --stat` vs Step 4.1 list |
-| V2 | Endpoints match Step 4.2 (method, path, status codes) | read the controller/routes |
-| V3 | DTO fields match Step 4.3 (names, types, required, validation) | read the DTOs |
-| V4 | Migration DDL matches Step 3.3, and it was **not** executed | read the file; no DB writes happened |
+| V1 | Every file in "Files affected" exists, and no extra files were created or modified (the plan file and the scaffold report file are the only allowed extras) | `git status` / `git diff --stat` vs plan §6.1 list |
+| V2 | Endpoints match plan §6.2 (method, path, status codes) | read the controller/routes |
+| V3 | DTO fields match plan §6.3 (names, types, required, validation) | read the DTOs |
+| V4 | Migration DDL matches plan §3, and it was **not** executed | read the file; no DB writes happened |
 | V5 | Security wiring from Step 5 is present (auth principal, rate limit annotation, etc.) | read the controller/config |
 | V6 | Every planned test exists, with the exact name, and the count matches Step 7 | list test methods vs plan; report "planned N / found N" |
 | V7b | **No plan references in code**: no AC/SEC/group numbers, ticket ids, `§` sections, or `docs/` paths in any added line | the grep in SKILL.md "No plan or ticket references in code" |

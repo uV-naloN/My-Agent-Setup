@@ -2,78 +2,9 @@
 
 Part of the worked example; earlier sections are in the other `plan-*.md` files.
 
-## 4. Implementation Idea
+## 4. Workflow Diagram
 
-### 4.1 Approach & Files Affected
-Add a `coupon` package (entity, repository, `CouponValidator`) and extend `OrderService` with `applyCoupon` / `removeCoupon`. The order keeps a reference to the applied coupon and a stored `discountAmount`, so the price the customer saw is frozen even if the coupon is edited later. Validation lives in `CouponValidator` so each rule is unit-testable on its own. Errors reuse `BusinessException` + `ErrorCode`, matching `OrderService`.
-
-**Files that would change (not touched):** new `coupon/CouponRepository.java`, `coupon/CouponValidator.java`, `order/dto/ApplyCouponRequest.java`, `order/dto/OrderPricingResponse.java`, `V12__add_coupon_to_orders.sql`; modified `Order.java`, `OrderService.java`, `OrderController.java`, `ErrorCode.java`.
-
-### 4.2 Endpoints
-
-| Method | URL | Purpose | Success | Errors |
-|---|---|---|---|---|
-| PUT | `/api/v1/orders/{orderId}/coupon` | Apply / replace coupon | 200 `OrderPricingResponse` | 400, 404, 409, 422 |
-| DELETE | `/api/v1/orders/{orderId}/coupon` | Remove coupon | 200 `OrderPricingResponse` | 404, 409 |
-
-Why: the coupon is a **single sub-resource of the order** (one per order), so `/orders/{id}/coupon` (singular) fits better than a verb URL like `/applyCoupon`. **PUT** because applying the same code twice gives the same result (idempotent) and replaces any existing coupon (AC4). DELETE returns the recalculated pricing instead of 204 so the UI can refresh totals without a second call.
-
-### 4.3 DTOs
-
-**ApplyCouponRequest**
-```json
-{ "couponCode": "SUMMER10" }
-```
-| Field | Type | Required | Validation | Maps to | Meaning |
-|---|---|---|---|---|---|
-| couponCode | string | yes | `@NotBlank`, max 32, trimmed, uppercased | `coupons.code` (lookup) | The code the customer typed. Normalized so "summer10 " matches "SUMMER10". |
-
-**OrderPricingResponse**
-```json
-{
-  "orderId": "ord_8f2a",
-  "subtotal": 120.00,
-  "discountAmount": 12.00,
-  "total": 108.00,
-  "currency": "USD",
-  "appliedCoupon": { "code": "SUMMER10", "type": "PERCENTAGE", "value": 10, "description": "10% off summer sale" }
-}
-```
-| Field | Type | Required | Maps to | Meaning |
-|---|---|---|---|---|
-| orderId | string | yes | `orders.public_id` | Public order id, so the client confirms which order was updated. |
-| subtotal | decimal(2) | yes | `orders.subtotal` | Sum of line items before discount, shown as the "original" price. |
-| discountAmount | decimal(2) | yes | `orders.discount_amount` | Money taken off; `0.00` when no coupon. Stored, so it stays fixed. |
-| total | decimal(2) | yes | derived | `subtotal − discountAmount`, never below 0 (AC7). What the customer will pay. |
-| currency | string (ISO 4217) | yes | `orders.currency` | Makes amounts unambiguous for display. |
-| appliedCoupon | object / null | no | via `orders.coupon_id` | `null` after DELETE or when no coupon. |
-| appliedCoupon.code | string | yes | `coupons.code` | Normalized code, to show "SUMMER10 applied". |
-| appliedCoupon.type | enum `PERCENTAGE`/`FIXED` | yes | `coupons.type` | Lets the UI render "10%" vs "$10". |
-| appliedCoupon.value | decimal | yes | `coupons.value` | The coupon's face value (10 = 10% or $10 depending on type). |
-| appliedCoupon.description | string | no | `coupons.description` | Human-readable label for the UI. |
-
-Deliberately **not** exposed: coupon internal id, usage counters, `minOrderAmount` (avoid leaking campaign rules — error message says the minimum instead).
-
-**ErrorResponse** (existing)
-```json
-{ "code": "COUPON_EXPIRED", "message": "Coupon SUMMER10 expired on 2026-09-30", "timestamp": "2026-11-04T10:00:00Z" }
-```
-
-## 5. Security Review
-
-| # | Risk (OWASP API) | Where | Mitigation in this plan | Test ref |
-|---|---|---|---|---|
-| SEC1 | Broken authentication (API2) | both endpoints | Behind the existing `JwtFilter`; no anonymous access | S1 |
-| SEC2 | BOLA / IDOR (API1) | `{orderId}` in URL | Ownership checked **in the query** (`findByPublicIdAndCustomerId`). "Not yours" and "doesn't exist" both return the same 404 | S2 |
-| SEC3 | Mass assignment (API3) | request body | `ApplyCouponRequest` only has `couponCode`. Unknown fields like `discountAmount`/`total` are ignored; the discount is always computed server-side | S3 |
-| SEC4 | Excessive data exposure (API3) | response | No coupon internal id, `customer_id`, `min_order_amount`, or usage counters. Errors carry no stack traces (existing handler) | S3 |
-| SEC5 | Injection | `couponCode` | Allow-list pattern `^[A-Z0-9_-]{1,32}$` after normalization; JPA parameter binding only | S4 |
-| SEC6 | Coupon brute force / enumeration (API4) | PUT endpoint | `@RateLimited(10/min per user)`, reusing Bucket4j → 429 | S5 |
-| SEC7 | Race / double apply (business logic) | `orders` row | Optimistic lock on `orders.version` → 409 | Group 6 |
-| SEC8 | Missing audit trail | apply/remove | `AuditLogger.log(userId, "COUPON_APPLIED", orderId)`; the JWT is never logged | S6 |
-| — | Function-level auth (API5) | — | Not applicable: customer-only endpoints, no admin action here | — |
-
-## 6. Workflow Diagram
+*(In the plan file this sits right after §3 Schema Change.)*
 
 A sequence diagram, chosen because the request passes security checks and several layers, with rejection points at each.
 
@@ -118,3 +49,136 @@ sequenceDiagram
         S-->>C: 200 OrderPricingResponse
     end
 ```
+
+## 6. Implementation Idea
+
+### 6.1 Approach & Files Affected
+
+**What will be built**
+1. A coupon is looked up by its normalized code and validated by `CouponValidator` (active, not expired, minimum met).
+2. `OrderService` stores the applied coupon and a frozen `discountAmount` on the order.
+3. Two endpoints apply/replace and remove the coupon, and both answer with the recalculated prices.
+4. Errors reuse `BusinessException` + `ErrorCode`, as `OrderService` does today.
+
+**Files in implementation order**
+
+| # | File | Status | Role in the flow |
+|---|---|---|---|
+| **A. Database** | | | |
+| 1 | `V12__add_coupon_to_orders.sql` | 🆕 | adds `orders.coupon_id`, `orders.discount_amount` (Flyway, backward-compatible) |
+| **B. Domain** | | | |
+| 2 | `coupon/CouponRepository.java` | 🆕 | `findByCode` |
+| 3 | `coupon/CouponValidator.java` | 🆕 | one method per rule, so each is unit-testable |
+| 4 | `order/Order.java`, `order/OrderService.java` | ✏️ | `applyCoupon` / `removeCoupon`, optimistic lock on `version` |
+| **C. Transport** | | | |
+| 5 | `order/dto/ApplyCouponRequest.java`, `OrderPricingResponse.java` | 🆕 | the two DTOs |
+| 6 | `ErrorCode.java` | ✏️ | `COUPON_EXPIRED` and friends |
+| 7 | `order/OrderController.java` | ✏️ | PUT and DELETE `/orders/{orderId}/coupon`, `@RateLimited` |
+| **D. Tests** | | | |
+| 8 | `CouponValidatorTest`, `OrderServiceTest`, `OrderControllerIT` | 🆕/✏️ | groups in §8 |
+
+Not changed: `JwtFilter`, the pricing of line items.
+
+### 6.2 Endpoint specification
+
+**Transport:** HTTPS + JSON, `/api/v1`, JWT in `Authorization`, errors in the existing `ErrorResponse` shape.
+
+**DTO-to-endpoint matrix** (▶ request, ◀ response, ⊂ nested, ✖ error)
+
+| DTO | PUT `/orders/{orderId}/coupon` | DELETE `/orders/{orderId}/coupon` |
+|---|---|---|
+| `ApplyCouponRequest` | ▶ | — |
+| `OrderPricingResponse` | ◀ 200 | ◀ 200 |
+| `AppliedCoupon` | ⊂ `OrderPricingResponse.appliedCoupon` | ⊂ (`null`) |
+| `ErrorResponse` | ✖ 400, 404, 409, 422 | ✖ 404, 409 |
+
+| # | Method + URL | Trigger | Request | Success | Errors |
+|---|---|---|---|---|---|
+| A | PUT `/api/v1/orders/{orderId}/coupon` | Apply pressed | `ApplyCouponRequest` | 200 `OrderPricingResponse` | 400 `VALIDATION_FAILED`, 404 `ORDER_NOT_FOUND`, 409 `CONCURRENT_MODIFICATION`, 422 `COUPON_EXPIRED` |
+| B | DELETE `/api/v1/orders/{orderId}/coupon` | Remove pressed | none | 200 `OrderPricingResponse` | 404, 409 |
+
+**A, apply:** server steps: authenticate → load the order by `(public_id, customer_id)` → validate the coupon → save with the `version` check → audit log → respond.
+```json
+{ "couponCode": "SUMMER10" }
+```
+```json
+{ "orderId": "ord_8f2a", "subtotal": 120.00, "discountAmount": 12.00, "total": 108.00, "currency": "USD",
+  "appliedCoupon": { "code": "SUMMER10", "type": "PERCENTAGE", "value": 10, "description": "10% off summer sale" } }
+```
+```json
+{ "code": "COUPON_EXPIRED", "message": "Coupon SUMMER10 expired on 2026-09-30", "timestamp": "2026-11-04T10:00:00Z" }
+```
+
+**B, remove:** no body; same response with `"discountAmount": 0.00`, `"total"` equal to `"subtotal"`, `"appliedCoupon": null`.
+
+Why: the coupon is a single sub-resource of the order, so `/orders/{id}/coupon` (singular) fits better than a verb URL. PUT is idempotent and replaces an existing coupon (AC4). DELETE returns the recalculated pricing so the client needs no second call.
+
+### 6.3 DTO specification
+
+*Outside in: the frames first, then what is nested inside them.*
+
+#### Frames
+
+**`ApplyCouponRequest`**
+```json
+{ "type": "object", "required": ["couponCode"], "properties": {
+  "couponCode": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[A-Z0-9_-]{1,32}$",
+                  "description": "trimmed and uppercased before validation; looked up in coupons.code" } } }
+```
+
+**`OrderPricingResponse`**
+```json
+{ "type": "object", "additionalProperties": false,
+  "required": ["orderId", "subtotal", "discountAmount", "total", "currency", "appliedCoupon"],
+  "properties": {
+    "orderId": { "type": "string", "description": "orders.public_id" },
+    "subtotal": { "type": "number", "description": "orders.subtotal, 2 decimals" },
+    "discountAmount": { "type": "number", "description": "orders.discount_amount, frozen when applied" },
+    "total": { "type": "number", "minimum": 0, "description": "derived: subtotal - discountAmount, never below 0" },
+    "currency": { "type": "string", "description": "orders.currency, ISO 4217" },
+    "appliedCoupon": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/AppliedCoupon" } ], "description": "via orders.coupon_id" } } }
+```
+
+#### Nested DTOs (inside `OrderPricingResponse.appliedCoupon`)
+
+**`AppliedCoupon`**
+```json
+{ "type": "object", "additionalProperties": false, "required": ["code", "type", "value"],
+  "properties": {
+    "code": { "type": "string", "description": "coupons.code" },
+    "type": { "enum": ["PERCENTAGE", "FIXED"], "description": "coupons.type" },
+    "value": { "type": "number", "description": "coupons.value: 10 means 10% or 10.00, by type" },
+    "description": { "type": "string", "description": "coupons.description, optional" } } }
+```
+
+#### Column map
+
+| JSON path | Source |
+|---|---|
+| `appliedCoupon.code` / `type` / `value` / `description` | `coupons.code` / `type` / `value` / `description` |
+| `total` | derived |
+
+**Not sent, on purpose:** coupon internal id, usage counters, `minOrderAmount` (the error message states the minimum instead).
+
+### 6.4 Scaffold to read
+
+```java
+class CouponValidator { void validate(Coupon coupon, Order order, Instant now); }   // throws BusinessException
+class OrderService { OrderPricingResponse applyCoupon(String orderId, long customerId, String couponCode);
+                     OrderPricingResponse removeCoupon(String orderId, long customerId); }
+interface CouponRepository { Optional<Coupon> findByCode(String code); }
+```
+
+## 7. Security Review
+
+| # | Risk (OWASP API) | Where | Mitigation in this plan | Test ref |
+|---|---|---|---|---|
+| SEC1 | Broken authentication (API2) | both endpoints | Behind the existing `JwtFilter`; no anonymous access | S1 |
+| SEC2 | BOLA / IDOR (API1) | `{orderId}` in URL | Ownership checked **in the query** (`findByPublicIdAndCustomerId`). "Not yours" and "doesn't exist" both return the same 404 | S2 |
+| SEC3 | Mass assignment (API3) | request body | `ApplyCouponRequest` only has `couponCode`. Unknown fields like `discountAmount`/`total` are ignored; the discount is always computed server-side | S3 |
+| SEC4 | Excessive data exposure (API3) | response | No coupon internal id, `customer_id`, `min_order_amount`, or usage counters. Errors carry no stack traces (existing handler) | S3 |
+| SEC5 | Injection | `couponCode` | Allow-list pattern `^[A-Z0-9_-]{1,32}$` after normalization; JPA parameter binding only | S4 |
+| SEC6 | Coupon brute force / enumeration (API4) | PUT endpoint | `@RateLimited(10/min per user)`, reusing Bucket4j → 429 | S5 |
+| SEC7 | Race / double apply (business logic) | `orders` row | Optimistic lock on `orders.version` → 409 | Group 6 |
+| SEC8 | Missing audit trail | apply/remove | `AuditLogger.log(userId, "COUPON_APPLIED", orderId)`; the JWT is never logged | S6 |
+| — | Function-level auth (API5) | — | Not applicable: customer-only endpoints, no admin action here | — |

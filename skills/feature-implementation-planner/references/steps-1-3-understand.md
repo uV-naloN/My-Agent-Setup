@@ -41,7 +41,7 @@ Look for these, and report what you find:
 | Auth & security | how endpoints are protected (filters, guards, annotations), how the current user/roles are read, existing rate limiting, audit logging, CORS/CSRF config |
 | Testing | framework, unit vs integration split, mocks/fakes, test naming, fixtures/builders |
 
-Present your findings as a table, with **file paths as evidence** (e.g. `src/order/OrderController.java:42`). If no codebase is available, say so, state the stack you are assuming, and add "confirm stack" to Step 8.
+Keep these findings as working notes; the plan has no standalone section for them. Cite the **file paths as evidence** (e.g. `src/order/OrderController.java:42`) where the pattern is used: in the file roles of §6.1 and in the harness of §8.0. If no codebase is available, say so, state the stack you are assuming, and add "confirm stack" to Step 8.
 
 ## Step 3 — Understand the schema and relationships
 
@@ -64,6 +64,7 @@ List every relationship the feature touches:
 Then add a Mermaid `erDiagram` of only the involved entities. This is a data map, separate from the single workflow diagram in Step 6. Call out risks you notice: N+1 queries from lazy loading, cascades that could delete too much, missing indexes on FKs or lookup columns, nullable columns that the feature assumes are filled.
 
 ### 3c. Proposed schema changes (described, not applied)
+This goes in plan §3 **Schema Change**, right under the questions, so the user sees the data change early. 3a and 3b go in §5.
 - New tables/columns: name, type, nullable, default, constraints, and **why** each is needed.
 - New indexes and why (which query they serve).
 - Migration plan: file name following the project convention, whether it is backward-compatible, how existing rows are backfilled, and how to roll back.

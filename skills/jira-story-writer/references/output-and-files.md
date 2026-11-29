@@ -21,6 +21,8 @@ Silently check every story against this list and fix any problems before showing
 
 ## Output & Documentation Architecture
 
+For multi-epic work, record the PO’s delivery order and rationale in `docs/tasks/README.md` and rank tickets in each affected epic README. See [prioritization](prioritization.md).
+
 **Do NOT dump all full stories, ACs, or tasks into the chat output.** Writing walls of text in chat overwhelms the user and makes requirements hard to track, review, and paste into Jira. Instead, write the full tickets to structured Markdown files in `docs/` and provide a clean executive summary in chat with clickable file links.
 
 ### Directory Structure
@@ -99,4 +101,4 @@ Use Markdown by default, since Jira Cloud's editor accepts Markdown when pasted.
 
 Write the tickets in the same language the user used for the requirement, unless they ask for another language (many teams want Jira in English even when discussing in another language, so ask if unclear).
 
-End by offering: "Want me to adjust anything, or take one of these stories into implementation planning?" That hand-off goes to `feature-implementation-planner` if it's installed.
+End with the first task and any review decisions that are still open. Use `feature-implementation-planner` only when the user asks to move into implementation planning.

@@ -4,13 +4,7 @@
     "pr": "",
     "sessionUrl": false
   },
-  "model": "opus",
-  "permissions": {
-    "ask": [
-      "Read(**/*.md)",
-      "Read(//**/*.md)"
-    ]
-  },
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {

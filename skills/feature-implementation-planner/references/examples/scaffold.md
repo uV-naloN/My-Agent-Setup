@@ -98,14 +98,12 @@ class CouponValidity {
     @Test
     void should_apply_discount_when_coupon_is_valid() {
         // Given baseline · When apply "SUMMER10" · Then discount 12, total 108, coupon_id saved
-        // Demonstrates: a valid coupon changes what the customer pays, by the right amount
         fail("TODO: not implemented");
     }
 
     @Test
     void should_reject_when_coupon_expired_one_second_ago() {
         // Changed: expiresAt = now − 1s · Expect: 422 COUPON_EXPIRED, total still 120, no save
-        // Demonstrates: expiry is enforced at the exact boundary
         fail("TODO: not implemented");
     }
     // ... every other ✅ / ❌ from Group 1, then Groups 2–5, in plan order
@@ -143,7 +141,7 @@ class CouponValidity {
 | V1 | Files match "Files affected", with no extras | ✅ 7 new, 5 modified, 0 unexpected (`git status`) |
 | V2 | Endpoints match the plan | ✅ `PUT` and `DELETE /api/v1/orders/{orderId}/coupon` |
 | V3 | DTO fields match the plan | ✅ `ApplyCouponRequest` (1 field), `OrderPricingResponse` (6 fields), `AppliedCouponDto` (4 fields) |
-| V4 | Migration matches 3.3 and was not executed | ✅ `V12` has `coupon_id` (FK RESTRICT), `discount_amount` (DEFAULT 0), index; Flyway not run |
+| V4 | Migration matches plan §3 and was not executed | ✅ `V12` has `coupon_id` (FK RESTRICT), `discount_amount` (DEFAULT 0), index; Flyway not run |
 | V5 | Security wiring present | ✅ JWT principal on both endpoints, `@RateLimited(10/1m)` on PUT |
 | V6 | All planned tests exist | ✅ planned 54 / found 54, names identical |
 | V7 | No logic leaked | ✅ all new method bodies contain only TODOs + `UnsupportedOperationException` |

@@ -25,32 +25,35 @@ To find all the negatives, go through this checklist for each rule. Skip only th
 
 ### Format for each group
 
-Every test goes in **one table per group**: the baseline, edge positives, and negatives, in that order. Don't write tests as prose lines or bullets; a table keeps them easy to scan and compare.
+Write the test plan against the **real harness**, so an engineer can write the tests without guessing.
+
+**Harness block first (plan §8.0).** A table of the fixtures, helpers, fakes and commands the tests use, with their real names and files: the app/client fixture, the scripted model or fake service, how time is controlled, how a restart is simulated, how stored rows are read back, and the exact commands to run the backend and frontend suites. If a helper doesn't exist yet, mark it 🆕.
+
+**Then one table per group**: baseline, edge positives, negatives, in that order. No prose lines.
 
 ```
-### Group N — [rule being proven]  (covers AC#, Security #)  · [unit | integration | API]
-Baseline: Given [the shared valid setup] · When [the action under test]
+### Group N — [rule being proven]  · [unit | integration | API | frontend] `path/to/test_file`
+Baseline: [shared setup in code terms: fixtures, seeded rows, scripted model]
 
-| # | Type | Test name | Changed condition (vs baseline) | Expected result (Then) | Demonstrates |
-|---|---|---|---|---|---|
-| ✅1 | baseline | `test_name` | — | [observable result] | [what this proves about the system] |
-| ✅2 | edge | `test_name` | [the one condition changed] | [still succeeds, and how] | ... |
-| ❌1 | negative | `test_name` | [the one condition changed] | status + error code, and state unchanged | ... |
-| ❌2 | negative | `test_name` | ... | ... | ... |
+| # | Test | Act (the one change) | Assert |
+|---|---|---|---|
+| ✅1 | `test_name` | the call, frame or input | exact assertions |
+| ✅2 | `test_name` | [the one condition changed] | ... |
+| ❌1 | `test_name` | [the one condition changed] | status/error frame, and the state that did not change |
 ```
 
-- `#` numbers ✅ and ❌ rows separately, so tests can be referenced as `G1✅2` or `G1❌3` in scaffold TODOs.
-- `Type` is `baseline`, `edge`, or `negative`. Each group has exactly one `baseline` row. A negatives-only group (such as injection payloads) may skip it and say so in the Baseline line.
-- The Baseline line holds the shared Given and When. Each row only states what it changes and its expected Then; the scaffold test comments in Step 9 are built from these.
-- Keep cells short. If a row needs more explanation, add a one-line note under the table.
+- `#` numbers ✅ and ❌ rows separately (`G1✅2`, `G1❌3`) so scaffold TODOs can point at them.
+- **Act** is a call or a frame in code terms: `chat.send` with `"text": ""`, `save_turn(chat_id, 1, entries)`, `DELETE FROM projects WHERE slug=…`, a click on a selector. **Assert** is an expression an engineer can paste: `ready["chat_groups"] == []`, `set(chat) == {"id","title"}`, `pytest.raises(IntegrityError)`, `aria-expanded="true"`.
+- Name real test files and, when the repo already has tests for the area, reuse its test names.
+- Each group has one baseline row; a negatives-only group (injection payloads) says so in the Baseline line.
+- Keep cells short. Put a one-line note under the table if a row needs more.
 
 Put security tests in their own groups (e.g. "Group S1 — Authentication"). This keeps them visible and makes it easy to check that every Step 5 risk has a test.
 
 Guidelines:
-- Every negative's expected result should state the response **and** that nothing changed (no DB write, total unchanged). A rejected request that still writes data is a real bug that "returns 422" alone won't catch.
+- Every negative's Assert should state the response **and** that nothing changed (no DB write, total unchanged). A rejected request that still writes data is a real bug that "returns 422" alone won't catch.
 - Include schema-level rules from Step 3 (unique constraints, FK integrity, optimistic-lock conflicts, cascades). These usually need integration tests against a real or test-container DB.
 - State the test level for each group, following the codebase's existing test style from Step 2. Security tests for authentication and authorization should go through the real HTTP/security layer (API tests), because mocks can bypass the filters you are trying to test.
 - Test names follow the codebase convention. If there is none, use `should_[expected]_when_[condition]`.
-- A "Demonstrates" cell must describe behavior, not code. Good: "an expired coupon never reduces the price". Bad: "tests validateCoupon()".
 
 Check silently that every AC has a baseline plus at least one negative, and every Step 5 risk has at least one test; don't add coverage tables to the plan.
