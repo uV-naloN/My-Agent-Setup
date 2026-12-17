@@ -10,7 +10,6 @@ PROJECT_ROOT="$(git rev-parse --show-toplevel)"
 
 # project path -> path in My-Agent-Setup
 MAPPINGS=(
-  "CLAUDE.md:CLAUDE.md"
   ".claude/settings.json:settings.json"
   ".claude/skills/:skills/"
 )
@@ -68,7 +67,7 @@ case "${1:-status}" in
     message="${2:?commit message required}"
     prepare_clone
     copy_entries to-remote
-    git -C "$CLONE_DIR" add -A -- CLAUDE.md settings.json skills
+    git -C "$CLONE_DIR" add -A -- settings.json skills
     if git -C "$CLONE_DIR" diff --cached --quiet; then echo "NOTHING TO PUSH"; exit 0; fi
     git -C "$CLONE_DIR" diff --cached --stat
     git -C "$CLONE_DIR" commit -q -m "$message"

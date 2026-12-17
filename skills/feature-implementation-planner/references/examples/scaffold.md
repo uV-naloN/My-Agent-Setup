@@ -7,6 +7,7 @@ This continues the "Apply Coupon to Order" plan in `plan-1-3-understand.md` … 
 ## Scaffold: Apply Coupon to Order
 
 ### 1. File tree
+
 ```
 src/main/java/com/shop/
 ├── coupon/
@@ -34,6 +35,7 @@ src/test/java/com/shop/order/
 ### Key snippets
 
 **ApplyCouponRequest.java**: complete, because DTOs and declarative validation are structure, not logic.
+
 ```java
 /** Request to apply a coupon to a pending order. */
 public record ApplyCouponRequest(
@@ -44,6 +46,7 @@ public record ApplyCouponRequest(
 ```
 
 **OrderController.java**: wiring only.
+
 ```java
 @PutMapping("/{orderId}/coupon")
 @RateLimited(permits = 10, per = "1m")                       // SEC6
@@ -63,6 +66,7 @@ public OrderPricingResponse removeCoupon(
 ```
 
 **OrderService.java**: signatures and TODOs, no logic.
+
 ```java
 @Transactional
 public OrderPricingResponse applyCoupon(UUID customerId, String orderId, String rawCode) {
@@ -85,6 +89,7 @@ public OrderPricingResponse removeCoupon(UUID customerId, String orderId) {
 ```
 
 **ApplyCouponServiceTest.java**: every planned test, failing on purpose.
+
 ```java
 @Nested
 @DisplayName("Coupon must be valid")
@@ -111,24 +116,27 @@ class CouponValidity {
 ```
 
 ### 2. Build & test result
+
 - `mvn -q compile test-compile`: ✅ passes
 - `mvn test`: 54 new tests ❌ failing (expected: Red), 212 existing tests ✅ still passing
 - Migration `V12` created, **not executed**
 
 ### 3. TODO map
-| TODO | Location | Plan reference |
-|---|---|---|
-| Ownership query + same 404 | `OrderService.java:48` | AC6, SEC2, S2 |
-| PENDING check | `OrderService.java:49` | AC5, G3 |
-| Normalize + lookup | `OrderService.java:50` | AC1, G1 |
+
+| TODO                            | Location                  | Plan reference   |
+| ------------------------------- | ------------------------- | ---------------- |
+| Ownership query + same 404      | `OrderService.java:48`    | AC6, SEC2, S2    |
+| PENDING check                   | `OrderService.java:49`    | AC5, G3          |
+| Normalize + lookup              | `OrderService.java:50`    | AC1, G1          |
 | Expiry / active / minimum rules | `CouponValidator.java:15` | AC2, AC3, G1, G2 |
-| Discount calc + cap | `OrderService.java:52` | AC7, G4 |
-| Replace coupon | `OrderService.java:53` | AC4, G5 |
-| Optimistic lock | `OrderService.java:54` | SEC7, G6 |
-| Audit log | `OrderService.java:55` | SEC8, S6 |
-| removeCoupon | `OrderService.java:61` | US2, G5 |
+| Discount calc + cap             | `OrderService.java:52`    | AC7, G4          |
+| Replace coupon                  | `OrderService.java:53`    | AC4, G5          |
+| Optimistic lock                 | `OrderService.java:54`    | SEC7, G6         |
+| Audit log                       | `OrderService.java:55`    | SEC8, S6         |
+| removeCoupon                    | `OrderService.java:61`    | US2, G5          |
 
 ### 4. Suggested first test
+
 `should_apply_discount_when_coupon_is_valid` (the Group 1 baseline ✅). It forces the core path to exist: load the order, find the coupon, calculate the discount, and save. Every other test builds on that.
 
 ---
@@ -136,18 +144,20 @@ class CouponValidity {
 ## Verification checkpoint (Step 10): STOP
 
 ### Self-verification
-| # | Check | Result |
-|---|---|---|
-| V1 | Files match "Files affected", with no extras | ✅ 7 new, 5 modified, 0 unexpected (`git status`) |
-| V2 | Endpoints match the plan | ✅ `PUT` and `DELETE /api/v1/orders/{orderId}/coupon` |
-| V3 | DTO fields match the plan | ✅ `ApplyCouponRequest` (1 field), `OrderPricingResponse` (6 fields), `AppliedCouponDto` (4 fields) |
-| V4 | Migration matches plan §3 and was not executed | ✅ `V12` has `coupon_id` (FK RESTRICT), `discount_amount` (DEFAULT 0), index; Flyway not run |
-| V5 | Security wiring present | ✅ JWT principal on both endpoints, `@RateLimited(10/1m)` on PUT |
-| V6 | All planned tests exist | ✅ planned 54 / found 54, names identical |
-| V7 | No logic leaked | ✅ all new method bodies contain only TODOs + `UnsupportedOperationException` |
-| V8 | Build & tests | ✅ compile passes; 54 new tests failing; 212 existing tests passing |
+
+| #   | Check                                          | Result                                                                                              |
+| --- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| V1  | Files match "Files affected", with no extras   | ✅ 7 new, 5 modified, 0 unexpected (`git status`)                                                   |
+| V2  | Endpoints match the plan                       | ✅ `PUT` and `DELETE /api/v1/orders/{orderId}/coupon`                                               |
+| V3  | DTO fields match the plan                      | ✅ `ApplyCouponRequest` (1 field), `OrderPricingResponse` (6 fields), `AppliedCouponDto` (4 fields) |
+| V4  | Migration matches plan §3 and was not executed | ✅ `V12` has `coupon_id` (FK RESTRICT), `discount_amount` (DEFAULT 0), index; Flyway not run        |
+| V5  | Security wiring present                        | ✅ JWT principal on both endpoints, `@RateLimited(10/1m)` on PUT                                    |
+| V6  | All planned tests exist                        | ✅ planned 54 / found 54, names identical                                                           |
+| V7  | No logic leaked                                | ✅ all new method bodies contain only TODOs + `UnsupportedOperationException`                       |
+| V8  | Build & tests                                  | ✅ compile passes; 54 new tests failing; 212 existing tests passing                                 |
 
 ### Please verify before I implement any logic
+
 ☐ File locations and class/method names look right for our codebase
 ☐ Endpoint URLs, HTTP methods, and status codes are what you want
 ☐ DTO fields (names, types, required) are final — the API contract is about to be locked in

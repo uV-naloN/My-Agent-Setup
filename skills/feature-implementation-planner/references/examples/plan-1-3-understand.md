@@ -5,7 +5,7 @@
 
 ---
 
-# Feature Plan: Apply Coupon to Order  (PLAN MODE — no changes made)
+# Feature Plan: Apply Coupon to Order (PLAN MODE — no changes made)
 
 ## 1. Requirement (User Stories & Acceptance Criteria)
 
@@ -13,6 +13,7 @@
 **US2** — As a **customer**, I want to **remove an applied coupon**, so that **I can try a different one**.
 
 **Acceptance Criteria**
+
 - **AC1** — Given a pending order and a valid active coupon, When I apply the code, Then the discount is calculated and the new total is returned.
 - **AC2** — Given an expired coupon, When I apply it, Then I get 422 `COUPON_EXPIRED` and the total is unchanged.
 - **AC3** — Given an order total below the coupon's minimum, When I apply it, Then I get 422 `MIN_ORDER_NOT_MET`.
@@ -25,7 +26,7 @@
 
 ## 3. Schema Change (not applied)
 
-*(In the plan file, §2 Questions sits between §1 and this section; see `plan-8-questions.md`. §4 Workflow Diagram follows it; see `plan-4-6-design.md`.)*
+_(In the plan file, §2 Questions sits between §1 and this section; see `plan-8-questions.md`. §4 Workflow Diagram follows it; see `plan-4-6-design.md`.)_
 Migration `V12__add_coupon_to_orders.sql`:
 | Change | Type | Nullable / default | Why |
 |---|---|---|---|
@@ -38,18 +39,20 @@ Backward-compatible (nullable column + default), so existing rows need no backfi
 ## 5. Existing Schema & Relationships
 
 ### 5.1 Existing Tables
-| Table | Key columns | Constraints & indexes | Evidence |
-|---|---|---|---|
-| `orders` | `id` uuid PK, `public_id` varchar, `customer_id` uuid NOT NULL, `status` varchar(enum), `subtotal` numeric(12,2), `currency` char(3), `version` int | FK `customer_id → customers.id`, idx `(customer_id)`, `version` = optimistic lock | `db/migration/V3__orders.sql`, `order/Order.java` |
-| `order_items` | `id`, `order_id` NOT NULL, `price` numeric(12,2), `qty` int | FK `order_id → orders.id` ON DELETE CASCADE | `V3__orders.sql` |
-| `coupons` | `id` uuid PK, `code` varchar(32), `type` varchar, `value` numeric(12,2), `min_order_amount` numeric(12,2) NULL, `expires_at` timestamptz, `description` varchar NULL, `active` bool | UNIQUE `(code)` | `V7__coupons.sql` (table exists, used only by admin module) |
+
+| Table         | Key columns                                                                                                                                                                         | Constraints & indexes                                                             | Evidence                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `orders`      | `id` uuid PK, `public_id` varchar, `customer_id` uuid NOT NULL, `status` varchar(enum), `subtotal` numeric(12,2), `currency` char(3), `version` int                                 | FK `customer_id → customers.id`, idx `(customer_id)`, `version` = optimistic lock | `db/migration/V3__orders.sql`, `order/Order.java`           |
+| `order_items` | `id`, `order_id` NOT NULL, `price` numeric(12,2), `qty` int                                                                                                                         | FK `order_id → orders.id` ON DELETE CASCADE                                       | `V3__orders.sql`                                            |
+| `coupons`     | `id` uuid PK, `code` varchar(32), `type` varchar, `value` numeric(12,2), `min_order_amount` numeric(12,2) NULL, `expires_at` timestamptz, `description` varchar NULL, `active` bool | UNIQUE `(code)`                                                                   | `V7__coupons.sql` (table exists, used only by admin module) |
 
 ### 5.2 Relationships
-| From | To | Cardinality | FK / join | Owning side & cascade/fetch | Business meaning |
-|---|---|---|---|---|---|
-| customers | orders | 1 : N | `orders.customer_id` | Order owns FK, LAZY | A customer places many orders; used for the ownership check (AC6) |
-| orders | order_items | 1 : N | `order_items.order_id` | Order, cascade ALL, LAZY | Subtotal is the sum of items |
-| coupons | orders | 1 : N (new) | `orders.coupon_id` (new) | Order owns FK, no cascade, LAZY | One coupon can be used on many orders; an order has at most one coupon |
+
+| From      | To          | Cardinality | FK / join                | Owning side & cascade/fetch     | Business meaning                                                       |
+| --------- | ----------- | ----------- | ------------------------ | ------------------------------- | ---------------------------------------------------------------------- |
+| customers | orders      | 1 : N       | `orders.customer_id`     | Order owns FK, LAZY             | A customer places many orders; used for the ownership check (AC6)      |
+| orders    | order_items | 1 : N       | `order_items.order_id`   | Order, cascade ALL, LAZY        | Subtotal is the sum of items                                           |
+| coupons   | orders      | 1 : N (new) | `orders.coupon_id` (new) | Order owns FK, no cascade, LAZY | One coupon can be used on many orders; an order has at most one coupon |
 
 ```mermaid
 erDiagram

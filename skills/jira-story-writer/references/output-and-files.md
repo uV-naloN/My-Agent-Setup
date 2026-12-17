@@ -3,6 +3,7 @@
 ## Quality check before output
 
 Silently check every story against this list and fix any problems before showing it:
+
 - [ ] Summary is verb-first, specific, and ≤ 80 chars
 - [ ] The role is specific, and the value is a real benefit
 - [ ] Every AC is Given/When/Then, numbered, observable, and free of vague words
@@ -44,6 +45,7 @@ docs/
 ```
 
 For a single standalone story (no epic):
+
 ```text
 docs/
 └── tasks/
@@ -79,21 +81,26 @@ As the **Product Owner (PO)**, keep your chat response concise, professional, an
 > 📋 **Sprint Backlog Ready**: As your Product Owner, I have organized the Epic PRD in [`docs/requirements/<epic-slug>/`](file:///absolute/path/to/docs/requirements/<epic-slug>/README.md) and placed the ready-to-do User Stories directly into [`docs/tasks/<epic-slug>/`](file:///absolute/path/to/docs/tasks/<epic-slug>/README.md) for developers to pick up immediately.
 
 ## Requirement Analysis
+
 (Table from Step 1: actors, goals, value, rules, data, ambiguities)
 
 ## Implementation Check
+
 (Table from Step 1b with evidence and search coverage, plus what is already implemented or planned. If no code was reachable, say "Not checked: no codebase available")
 
 ## Estimation Log
+
 (Table from Step 2, showing every split)
 
 ## Sprint Backlog (User Stories Ready to Do)
+
 - [Sprint Backlog README](file:///absolute/path/to/docs/tasks/<epic-slug>/README.md)
 - ├── [PCD-1: Summary](file:///absolute/path/to/docs/tasks/<epic-slug>/backlog/PCD-1-<slug>.md) (3 pts, Priority: High)
 - ├── [PCD-2: Summary](file:///absolute/path/to/docs/tasks/<epic-slug>/backlog/PCD-2-<slug>.md) (2 pts, Priority: Highest)
 - └── ...
 
 ## Open Questions / PO Notes
+
 (Consolidated list for stakeholders to clarify, or confirmed requirements checklist)
 ```
 

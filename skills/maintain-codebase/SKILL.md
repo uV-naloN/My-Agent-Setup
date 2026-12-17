@@ -16,13 +16,13 @@ Two principles drive everything below:
 
 The mechanical steps are scripted so every pass runs them the same way. **Always use the script for its step**; do not write your own Vulture, grep, test or folder commands for these steps, and do not hand-edit the report's layout. Your job is the judgement the scripts leave open: classifying findings, deciding what to remove or refactor, writing the report's content. Run every script from the repository root. `<skill>` is this skill's folder; run `verify.py` with the project's own Python (for example `.venv/bin/python`) so it finds the project's tools.
 
-| Step | Command | What it does | What you do with the output |
-|---|---|---|---|
-| Phase 0 baseline | `<python> <skill>/scripts/verify.py baseline` | runs compileall, import smoke test, ruff, mypy (if configured), vulture, pytest; saves `.maintenance/baseline.json` | copy its table into the report's Verification section |
-| Phase 1 scan + evidence | `<python> <skill>/scripts/find_dead_code.py [--min-confidence 60]` | runs Vulture with `[tool.vulture]`, greps the whole repo (`git grep`, all file types) for every name, flags decorators, dunders, dynamic access, re-exports | fill in the Classification column of `.maintenance/triage.md`; read the code only for rows the evidence leaves unclear |
-| Phase 2 verify (after every batch) | `<python> <skill>/scripts/verify.py compare` | same checks, compared with the baseline; exit 1 and `REGRESSION:` lines on any new failure, new ruff issue, more vulture findings or fewer passing tests | exit 1 → revert the batch (Phase 2 rules); exit 0 → commit |
-| Phase 5 size limits | `<python> <skill>/scripts/folder_sizes.py <package_root> ...` | measures width, Rule of Three and depth for every folder | copy the findings into the report's Folder structure section |
-| Report | `<python> <skill>/scripts/report.py init` · `set-section "<Heading>" < body.md` · `check` | `init` reuses the newest report (or creates one with the required sections, and excludes `.maintenance/` from git); `set-section` replaces one section in place, inserts a new one at its fixed position, and removes an optional one when given an empty body; `check` fails if a required section is missing or unfilled, sections are out of order, Needs your reply is not second, or a table has more than 6 columns | write each section's body, then `set-section` it; run `check` before showing the report |
+| Step                               | Command                                                                                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                              | What you do with the output                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 baseline                   | `<python> <skill>/scripts/verify.py baseline`                                             | runs compileall, import smoke test, ruff, mypy (if configured), vulture, pytest; saves `.maintenance/baseline.json`                                                                                                                                                                                                                                                                                                       | copy its table into the report's Verification section                                                                  |
+| Phase 1 scan + evidence            | `<python> <skill>/scripts/find_dead_code.py [--min-confidence 60]`                        | runs Vulture with `[tool.vulture]`, greps the whole repo (`git grep`, all file types) for every name, flags decorators, dunders, dynamic access, re-exports                                                                                                                                                                                                                                                               | fill in the Classification column of `.maintenance/triage.md`; read the code only for rows the evidence leaves unclear |
+| Phase 2 verify (after every batch) | `<python> <skill>/scripts/verify.py compare`                                              | same checks, compared with the baseline; exit 1 and `REGRESSION:` lines on any new failure, new ruff issue, more vulture findings or fewer passing tests                                                                                                                                                                                                                                                                  | exit 1 → revert the batch (Phase 2 rules); exit 0 → commit                                                             |
+| Phase 5 size limits                | `<python> <skill>/scripts/folder_sizes.py <package_root> ...`                             | measures width, Rule of Three and depth for every folder                                                                                                                                                                                                                                                                                                                                                                  | copy the findings into the report's Folder structure section                                                           |
+| Report                             | `<python> <skill>/scripts/report.py init` · `set-section "<Heading>" < body.md` · `check` | `init` reuses the newest report (or creates one with the required sections, and excludes `.maintenance/` from git); `set-section` replaces one section in place, inserts a new one at its fixed position, and removes an optional one when given an empty body; `check` fails if a required section is missing or unfilled, sections are out of order, Needs your reply is not second, or a table has more than 6 columns | write each section's body, then `set-section` it; run `check` before showing the report                                |
 
 Settings for `verify.py` go in `.maintenance/checks.toml` (`packages`, `pytest_args`); set `pytest_args = ["-q", "-m", "not docker"]` only when the user agrees to skip a slow suite, and say so in the report. If a script fails or does not fit the project, stop and tell the user. Do not work around it silently.
 
@@ -41,7 +41,7 @@ Before touching anything:
 - **Git state.** Run `git status`. If the tree is dirty, tell the user and ask whether to continue (their uncommitted work would get mixed into your changes). Work on a new branch such as `chore/maintain-codebase` unless the user says otherwise.
 - **Project shape.** Read `pyproject.toml` / `setup.cfg` / `setup.py` to learn: source paths (`src/`, package dirs), test paths, how tools are run (`uv run`, `poetry run`, `hatch run`, plain venv), declared entry points and plugins (`[project.scripts]`, `[project.entry-points]`), and whether this is a **library** (public API consumed by others) or an **application**. For a library, anything exported publicly is used by definition even if nothing in the repo calls it.
 - **Frameworks.** Note Django, FastAPI/Flask, Celery, Click/Typer, pytest, Pydantic, SQLAlchemy, etc. Each one calls code implicitly. See `references/vulture.md` for the per-framework list.
-- **Baseline.** Run `scripts/verify.py baseline` (see Scripts) to record the project's checks *before* any change: test suite, linter (ruff/flake8), type checker (mypy/pyright) if configured. Pre-existing failures are not yours to fix, but you need to know them so you can tell a regression from old breakage. If there are no tests at all, say so now: verification will be weaker and you should be more conservative in Phase 1.
+- **Baseline.** Run `scripts/verify.py baseline` (see Scripts) to record the project's checks _before_ any change: test suite, linter (ruff/flake8), type checker (mypy/pyright) if configured. Pre-existing failures are not yours to fix, but you need to know them so you can tell a regression from old breakage. If there are no tests at all, say so now: verification will be weaker and you should be more conservative in Phase 1.
 - **Install Vulture** if missing, using the project's own tool runner as a dev dependency (`uv add --dev vulture`, `poetry add --group dev vulture`, or `pip install vulture`). Reuse any existing `[tool.vulture]` config and whitelist.
 
 ## Phase 1 - Find and remove dead code
@@ -58,17 +58,17 @@ vulture <src_paths> <test_paths> [whitelist.py] --min-confidence 60 --sort-by-si
 
 Exclude generated and vendored code (`--exclude "*/migrations/*,*/.venv/*,*_pb2.py"`). Exit code 3 means dead code was found, 0 means clean, 1/2 mean bad input or arguments.
 
-Optionally also scan source alone. Anything reported there but not in the combined scan is used *only by tests*: possibly dead in production. Do not delete these on your own; list them for the user.
+Optionally also scan source alone. Anything reported there but not in the combined scan is used _only by tests_: possibly dead in production. Do not delete these on your own; list them for the user.
 
 ### 2. Triage every finding
 
 Confidence tells you how much evidence you need:
 
-| Confidence | What it is | How to treat it |
-|---|---|---|
-| 100% | unreachable code, unused function/method/class arguments | Unreachable code: remove. Arguments: usually **keep the signature** (see below). |
-| 90% | unused imports | Remove after checking for re-exports and side-effect imports. |
-| 60% | unused attribute, class, function, method, property, variable | Suspect only. Prove it is unused before deleting. |
+| Confidence | What it is                                                    | How to treat it                                                                  |
+| ---------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 100%       | unreachable code, unused function/method/class arguments      | Unreachable code: remove. Arguments: usually **keep the signature** (see below). |
+| 90%        | unused imports                                                | Remove after checking for re-exports and side-effect imports.                    |
+| 60%        | unused attribute, class, function, method, property, variable | Suspect only. Prove it is unused before deleting.                                |
 
 For each 60% and 90% finding, search for evidence of use that Vulture cannot see:
 
@@ -133,20 +133,21 @@ Make the clean state stay clean, so the next run starts from signal rather than 
   ```
 
   Use 60 for manual maintenance passes; a higher value such as 80 suits automated gates, where false positives block people.
-- **Folder limits.** If the project's coding rules (`CLAUDE.md` or a contributing guide) don't state them yet, *offer* to add the three folder limits there (width 7 ± 2, Rule of Three, depth cap 3-4), so new files land in the right place between passes. Add them only on a yes.
-- **Automation.** If the repo already uses pre-commit or CI, *offer* to add Vulture there (snippets in `references/vulture.md`). Do not add new infrastructure the user did not ask for.
+
+- **Folder limits.** If the project's coding rules (`CLAUDE.md` or a contributing guide) don't state them yet, _offer_ to add the three folder limits there (width 7 ± 2, Rule of Three, depth cap 3-4), so new files land in the right place between passes. Add them only on a yes.
+- **Automation.** If the repo already uses pre-commit or CI, _offer_ to add Vulture there (snippets in `references/vulture.md`). Do not add new infrastructure the user did not ask for.
 
 ## Phase 4 - SOLID review
 
 Now review the remaining code against SOLID. Read `references/solid-python.md` first: it has the Python-specific smells, detection hints, and fix patterns for each principle.
 
-| Principle | Question to ask of each module/class |
-|---|---|
-| **S**ingle Responsibility | Does it have more than one reason to change (e.g. business rules + I/O + formatting)? |
-| **O**pen/Closed | Does adding a new variant mean editing an `if/elif` or `isinstance` chain in existing code? |
-| **L**iskov Substitution | Can every subclass stand in for its base without callers noticing (same signature, no `NotImplementedError`, no stricter preconditions)? |
-| **I**nterface Segregation | Are implementers forced to provide methods they do not need? Do callers depend on a fat interface for one method? |
-| **D**ependency Inversion | Does high-level logic construct its own concrete dependencies (DB clients, HTTP sessions, `datetime.now()`) instead of receiving them? |
+| Principle                 | Question to ask of each module/class                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **S**ingle Responsibility | Does it have more than one reason to change (e.g. business rules + I/O + formatting)?                                                    |
+| **O**pen/Closed           | Does adding a new variant mean editing an `if/elif` or `isinstance` chain in existing code?                                              |
+| **L**iskov Substitution   | Can every subclass stand in for its base without callers noticing (same signature, no `NotImplementedError`, no stricter preconditions)? |
+| **I**nterface Segregation | Are implementers forced to provide methods they do not need? Do callers depend on a fat interface for one method?                        |
+| **D**ependency Inversion  | Does high-level logic construct its own concrete dependencies (DB clients, HTTP sessions, `datetime.now()`) instead of receiving them?   |
 
 How to apply it:
 
@@ -168,18 +169,19 @@ Decide whether the folder/package tree should be reorganised, and if so, **wheth
    - **Depth cap:** at most 3-4 levels below the root package.
 
    Split a wide folder only along groups of 3+ related files, and only if the split stays within the depth cap; otherwise report it and leave it wide. List every folder over a limit with its count in the report.
+
 3. **Find the structural problems.** Does the layout tell a new reader where things live? Look for dumping-ground modules (`utils`, `helpers`, `common`, `misc`), folders over the width limit, subfolders with only 1-2 files, nesting past the depth cap or with one file per level, one feature scattered over many folders, layers mixed together, circular imports, tests that do not mirror the source, and folders left nearly empty by the dead-code removal.
 4. **Estimate the benefit** of each candidate change in terms of **readability** (can someone find the code and guess what a folder contains?) and **maintainability** (does a typical change touch one place instead of five? are dependencies between packages clearer?).
 5. **Estimate the cost**: files moved, import statements to rewrite, references outside Python code, whether public import paths change, how well tests cover the affected code, and how many open branches/PRs would conflict (`git branch -r`, ask the user if unknown).
 6. **Give one verdict per candidate change:**
 
-   | Verdict | When | What you do |
-   |---|---|---|
-   | **Optimize now** | Clear benefit, low cost: few files, internal modules only, mechanical import updates, covered by tests, no public path changes | Do it in this pass (rules below). |
+   | Verdict            | When                                                                                                                                                | What you do                                                                                                          |
+   | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+   | **Optimize now**   | Clear benefit, low cost: few files, internal modules only, mechanical import updates, covered by tests, no public path changes                      | Do it in this pass (rules below).                                                                                    |
    | **Optimize later** | Clear benefit but high cost or risk right now: many files, public API paths, weak tests, active branches that would conflict, a release in progress | Do not move anything. Write a step-by-step migration plan in the report's Folder structure section as an `F-n` item. |
-   | **Leave as is** | Benefit is cosmetic or a matter of taste; the current layout is consistent and people can find things | Say so and why. A stable, familiar layout has value. |
+   | **Leave as is**    | Benefit is cosmetic or a matter of taste; the current layout is consistent and people can find things                                               | Say so and why. A stable, familiar layout has value.                                                                 |
 
-   If benefit and cost are both high, the verdict is *later*, and the user decides. Never start a large restructuring unasked.
+   If benefit and cost are both high, the verdict is _later_, and the user decides. Never start a large restructuring unasked.
 
 7. **When the verdict is "optimize now":**
    - Use `git mv` so history follows the file, and move without editing content in the same commit (git then records it as a rename).
@@ -200,13 +202,13 @@ End with the report below. Use the real numbers. The reader is a developer who w
 
 **One ID per item, one home per item:**
 
-| Prefix | Item | Home section (the only place it is described) |
-|---|---|---|
-| `D-n` | dead-code finding that needs a decision | Needs your reply → Decide |
-| `S-n` | SOLID refactor recommended, not done | SOLID review → Recommended |
-| `F-n` | structure change with verdict "later" | Folder structure |
-| `TD-n` | tech debt item | Tech debt |
-| `Q-n` | open question | Needs your reply → Answer |
+| Prefix | Item                                    | Home section (the only place it is described) |
+| ------ | --------------------------------------- | --------------------------------------------- |
+| `D-n`  | dead-code finding that needs a decision | Needs your reply → Decide                     |
+| `S-n`  | SOLID refactor recommended, not done    | SOLID review → Recommended                    |
+| `F-n`  | structure change with verdict "later"   | Folder structure                              |
+| `TD-n` | tech debt item                          | Tech debt                                     |
+| `Q-n`  | open question                           | Needs your reply → Answer                     |
 
 Describe an item once, in its home section. Everywhere else, refer to it by ID and do not repeat its text. The user replies with IDs ("approve S-2 TD-1, D-3 keep, Q-1: yes"). IDs never change and are never reused within a pass.
 
@@ -214,6 +216,7 @@ Describe an item once, in its home section. Everywhere else, refer to it by ID a
 # Maintenance report: <project>
 
 ## Summary
+
 <2-3 sentences: what was done and the overall health. Secrets found in code go here, first.>
 
 - **Removed:** <N> items, <-L> lines, in <C> commits
@@ -222,31 +225,36 @@ Describe an item once, in its home section. Everywhere else, refer to it by ID a
 - **Nothing to report:** <sections left out, e.g. "SOLID review, Folder structure">
 
 ## Needs your reply
+
 Reply with IDs, for example: `approve S-2 TD-1`, `D-3 keep`, `Q-1: yes, other repos import it`.
 Nothing under Approve is done until you approve it.
 
 ### Decide
+
 <uncertain or test-only dead code. "None." if empty.>
 
-| ID | Item | What it does | If removed | If kept |
-|---|---|---|---|---|
+| ID  | Item                                | What it does                  | If removed                                        | If kept              |
+| --- | ----------------------------------- | ----------------------------- | ------------------------------------------------- | -------------------- |
 | D-1 | `export_csv()` `shop/reports.py:88` | builds the monthly CSV export | export button breaks if a template still calls it | 40 unused lines stay |
 
 ### Approve
+
 <every S-n, F-n and open TD-n you recommend acting on, best value first. "None." if empty.>
 
-| ID | Action | Files | Effort · Risk | Needs first |
-|---|---|---|---|---|
-| TD-1 | catch `WarehouseApiError` instead of bare `except` in `sync_inventory` | 1 | S · low | - |
-| S-2 | inject `OrderRepository` into `OrderService` | 3 | M · low | tests for `OrderService` |
+| ID   | Action                                                                 | Files | Effort · Risk | Needs first              |
+| ---- | ---------------------------------------------------------------------- | ----- | ------------- | ------------------------ |
+| TD-1 | catch `WarehouseApiError` instead of bare `except` in `sync_inventory` | 1     | S · low       | -                        |
+| S-2  | inject `OrderRepository` into `OrderService`                           | 3     | M · low       | tests for `OrderService` |
 
 ### Answer
+
 <things you could not decide from the code. "None." if empty.>
 
 - **Q-1: <the question, answerable in a sentence>**
   Seen at: <file, finding or phase>. Meanwhile I: <safe default taken>. A → <what happens>; B → <what happens>.
 
 ## What changed
+
 <the tree as it is now, on the branch. Show every folder that contains a change in full;
 collapse untouched folders to one line with a file count. Mark every affected file:>
 
@@ -272,64 +280,79 @@ Legend: [NEW] created · [SPLIT] created by splitting a larger file · [MOVED] s
 proposed but NOT done, add a second tree titled "Proposed tree (not applied)" for that F-n only.>
 
 ## Dead code
+
 ### Removed
+
 <one row per commit, not per item. The commit holds the full list; name the items that matter.>
 
-| Commit | Files | Removed | Evidence it was unused |
-|---|---|---|---|
+| Commit    | Files                    | Removed                                     | Evidence it was unused                                |
+| --------- | ------------------------ | ------------------------------------------- | ----------------------------------------------------- |
 | `a1b2c3d` | `shop/orders/service.py` | 3 methods, 2 imports (`recalc_totals`, ...) | no match in repo outside the definitions; tests green |
 
 ### Kept (whitelisted)
+
 | Item | Why it is actually used |
-|---|---|
+| ---- | ----------------------- |
 
 ## Verification
+
 | Check | Baseline | After |
-|---|---|---|
+| ----- | -------- | ----- |
+
 (the table printed by `verify.py`; note pre-existing failures and any skipped suite)
 
 ## Maintenance rules added
+
 <whitelist, pyproject config, hooks/CI, and what was offered but not added>
 
 ## SOLID review (scope: <scope>)
+
 ### Fixed
+
 | Location | Principle | Problem | Change made | Commit |
-|---|---|---|---|---|
+| -------- | --------- | ------- | ----------- | ------ |
 
 ### Recommended (not done)
-| ID | Location | Principle | Problem | Proposed refactor |
-|---|---|---|---|---|
+
+| ID  | Location | Principle | Problem | Proposed refactor |
+| --- | -------- | --------- | ------- | ----------------- |
 
 ## Folder structure (verdict: optimize now / optimize later / leave as is)
+
 Size limits: <folders over ~10-12 entries, with counts> · <subfolders with 1-2 files> · <deepest path and its depth>, or "all within limits"
 
-| ID | Problem found | Proposed change | Benefit | Cost | Verdict |
-|---|---|---|---|---|---|
+| ID  | Problem found | Proposed change | Benefit | Cost | Verdict |
+| --- | ------------- | --------------- | ------- | ---- | ------- |
 
 <for each "later" row: the migration plan in ordered steps, under a line "F-n plan:">
 
 ## Tech debt
+
 <sorted by priority: high impact + small effort first. At most 15 rows; group the rest
 in one last row, e.g. "9 more Low items: missing type hints in `shop/legacy_api/`".>
 
-| ID | Problem (one line) | Location | Impact | Effort | Status |
-|---|---|---|---|---|---|
-| TD-1 | nightly stock sync hides API errors | `sync.py:88` | H | S | open |
+| ID   | Problem (one line)                  | Location     | Impact | Effort | Status |
+| ---- | ----------------------------------- | ------------ | ------ | ------ | ------ |
+| TD-1 | nightly stock sync hides API errors | `sync.py:88` | H      | S      | open   |
 
 ### Details
+
 <a block ONLY for High-impact items and items listed under Approve. For the others the row above is enough.>
 
 #### TD-1: <short title>
+
 - **Where:** `path/file.py:120-164`, function `sync_inventory`, and what that code is for in one sentence
 - **What is wrong:** <the concrete problem, with a short snippet (3-10 lines) or the exact evidence>
 - **Why it matters:** <which bug it can cause or which change it makes hard, and what happens if it is left alone>
 - **Fix:** <concrete steps, not "refactor this">
 
 ## Action rounds
+
 <added after the first round. One short entry per round: IDs approved, done (with commit) or
 skipped, decisions and answers received, verification result.>
 
 ## Commits
+
 <`hash` subject, oldest first>
 ````
 
@@ -337,7 +360,7 @@ Rules for the report:
 
 - **The tree shows the real end state.** Build it from `git diff --stat --name-status <base>...HEAD` plus the actual tree, not from memory. Every [NEW], [SPLIT], [MOVED] and [DELETED] entry must correspond to a real change on the branch, and every such change must appear in the tree.
 - **Point at the code.** Every item carries `path/file.py:line` and, once changed, the commit hash, so the developer can jump straight to it.
-- **Mention app behaviour only when it changes.** Most maintenance changes nothing the user can see; do not add a "nothing changes" note to every row. When an action or decision *does* change visible behaviour, say so first in that row.
+- **Mention app behaviour only when it changes.** Most maintenance changes nothing the user can see; do not add a "nothing changes" note to every row. When an action or decision _does_ change visible behaviour, say so first in that row.
 - **Tech debt details carry the context.** If you cannot say what the code is for or why the problem matters, you do not understand the item well enough yet: read more, or make it a `Q-n`.
 - **Questions are never guessed away.** See "Open questions" below. They live under Needs your reply → Answer, so the user sees them on the first screen.
 - **Save the report to a file:** create it with `scripts/report.py init` (`.maintenance/maintenance-report-<YYYY-MM-DD>.md`, with `.maintenance/` excluded from git), fill each section with `report.py set-section`, and run `report.py check` until it prints `layout ok`. To drop an optional section, `set-section` it with an empty body.

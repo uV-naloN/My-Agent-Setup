@@ -39,41 +39,44 @@ Then [observable, measurable result]
 ```
 
 ### Writing the User Story
+
 - **Role**: be specific ("logged-in customer", not "user").
 - **Capability**: what they do, not how the system does it ("apply a coupon code", not "call the coupon API").
 - **Value**: a real benefit ("pay a lower price"), not a restatement of the capability ("so that the coupon is applied").
 - If one story has two "I want"s joined by "and", it is probably two stories.
 
 ### Writing the Acceptance Criteria
+
 - Use Given / When / Then, numbered AC1, AC2… so the developer, QA, and tests can reference them.
 - **Cover more than the happy path.** For each story, go through this checklist and write an AC for every item that applies:
 
-| Category | Ask |
-|---|---|
-| Happy path | Does the main success case work, with the exact expected result? |
-| Validation | What about empty, too long, or wrong-format input? |
-| Business rules | One AC per rule (expired, limit reached, minimum not met) |
-| State | What if the item is in the wrong status (paid, cancelled, deleted)? |
-| Permissions & security | Not logged in? Someone else's data? Missing role? Too many attempts? |
-| Errors shown to the user | What message does the user see? Does the data stay unchanged? |
-| Boundaries | Exactly at the limit vs just past it |
-| Non-functional | Performance, audit, accessibility, mobile, only when they matter for this story |
-| Regression | If the story changes existing code (🟡 / 🔄), what must keep working? Write one AC per existing behaviour at risk |
+| Category                 | Ask                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Happy path               | Does the main success case work, with the exact expected result?                                                  |
+| Validation               | What about empty, too long, or wrong-format input?                                                                |
+| Business rules           | One AC per rule (expired, limit reached, minimum not met)                                                         |
+| State                    | What if the item is in the wrong status (paid, cancelled, deleted)?                                               |
+| Permissions & security   | Not logged in? Someone else's data? Missing role? Too many attempts?                                              |
+| Errors shown to the user | What message does the user see? Does the data stay unchanged?                                                     |
+| Boundaries               | Exactly at the limit vs just past it                                                                              |
+| Non-functional           | Performance, audit, accessibility, mobile, only when they matter for this story                                   |
+| Regression               | If the story changes existing code (🟡 / 🔄), what must keep working? Write one AC per existing behaviour at risk |
 
 - **Make it testable.** Replace vague words with measurable ones:
 
-| Vague ❌ | Testable ✅ |
-|---|---|
-| "should be fast" | "responds within 500 ms at p95" |
-| "show an error" | "shows 'This coupon has expired' and the total stays unchanged" |
-| "user-friendly" | (drop it, or name the specific behavior) |
-| "handle invalid input" | one AC per invalid case, with its message |
-| "etc." | list every case, or move the rest to Open Questions |
+| Vague ❌               | Testable ✅                                                     |
+| ---------------------- | --------------------------------------------------------------- |
+| "should be fast"       | "responds within 500 ms at p95"                                 |
+| "show an error"        | "shows 'This coupon has expired' and the total stays unchanged" |
+| "user-friendly"        | (drop it, or name the specific behavior)                        |
+| "handle invalid input" | one AC per invalid case, with its message                       |
+| "etc."                 | list every case, or move the rest to Open Questions             |
 
 - Describe **behavior the user or tester can observe** (screen, response, email, data state), not implementation ("uses Redis", "calls validateCoupon()").
 - Aim for 3–8 ACs per story. More than about 10 ACs usually means the story is too big. Check its points, and split it if they are above 5. A small story usually has 2–5 ACs.
 
 ### Writing the Developer Notes
+
 These help a developer start quickly. Include only the items that are relevant, and keep each one short:
 
 - **Context & intent**: the "why" behind tricky rules, so the developer makes the right call on cases the ticket doesn't cover.
@@ -86,9 +89,10 @@ These help a developer start quickly. Include only the items that are relevant, 
 - **Related tickets / docs / designs**: links if the user provided them. Never invent links or ticket keys; use placeholders like `[link to Figma]`.
 - **Testing hints**: test data needed, how QA can reproduce.
 
-If Step 1b checked the code, name the real files, functions and endpoints it found as affected areas, and say what to **reuse** and what to **change**. If no codebase or system info was given, label technical hints as *(assumption: verify against the codebase)*.
+If Step 1b checked the code, name the real files, functions and endpoints it found as affected areas, and say what to **reuse** and what to **change**. If no codebase or system info was given, label technical hints as _(assumption: verify against the codebase)_.
 
 ### Other fields
+
 - **Out of Scope**: always fill it. It prevents scope creep and answers "what about X?" before anyone asks.
 - **Dependencies**: other stories, teams, APIs, data migration, design assets.
 - **Priority / story points**: suggestions with reasons; the team has the final say. If the team's own estimate comes out above 5, apply the same split rule.

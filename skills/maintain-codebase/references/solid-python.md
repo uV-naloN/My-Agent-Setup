@@ -3,6 +3,7 @@
 Use this as a lens for Phase 4. For each principle: what a violation looks like in Python, how to spot it quickly, and the smallest refactor that fixes it. Python is duck-typed, so prefer `typing.Protocol`, plain functions and composition over deep class hierarchies.
 
 ## Contents
+
 - S - Single Responsibility
 - O - Open/Closed
 - L - Liskov Substitution
@@ -13,9 +14,10 @@ Use this as a lens for Phase 4. For each principle: what a violation looks like 
 
 ## S - Single Responsibility
 
-*A module/class/function has one reason to change.*
+_A module/class/function has one reason to change._
 
 **Smells**
+
 - Class or module named `Manager`, `Helper`, `Utils`, `Handler` that keeps growing.
 - One function that validates input, talks to a DB/HTTP API, applies business rules, and formats output.
 - Import list mixing layers (`requests`, `sqlalchemy`, `jinja2`, domain modules) in one file.
@@ -44,10 +46,11 @@ class ReportService:
 
 ## O - Open/Closed
 
-*Add behaviour by adding code, not by editing existing, working code.*
+_Add behaviour by adding code, not by editing existing, working code._
 
 **Smells**
-- `if kind == "a": ... elif kind == "b": ...` or `isinstance` ladders, especially the *same* ladder repeated in several places.
+
+- `if kind == "a": ... elif kind == "b": ...` or `isinstance` ladders, especially the _same_ ladder repeated in several places.
 - Every new variant requires touching a central function.
 - Boolean flag parameters that switch behaviour (`def export(data, as_csv=False, as_xml=False)`).
 
@@ -77,9 +80,10 @@ A single `if/elif` in one place with two or three stable cases is fine. Refactor
 
 ## L - Liskov Substitution
 
-*A subclass must be usable wherever its base is expected.*
+_A subclass must be usable wherever its base is expected._
 
 **Smells**
+
 - Override raises `NotImplementedError` or is an empty `pass` for a method the base promises.
 - Override changes the signature (fewer params, different types, different return type, returns `None` where base returns a value).
 - Override adds stricter preconditions or raises new exception types callers do not expect.
@@ -92,9 +96,10 @@ A single `if/elif` in one place with two or three stable cases is fine. Refactor
 
 ## I - Interface Segregation
 
-*Clients should not depend on methods they do not use.*
+_Clients should not depend on methods they do not use._
 
 **Smells**
+
 - Large ABC where most implementers stub several methods.
 - A function accepts a rich object but uses one attribute/method of it.
 - "God" protocol/service object passed everywhere.
@@ -115,16 +120,17 @@ Often the narrowest interface is just a callable or a plain value: pass `user.em
 
 ## D - Dependency Inversion
 
-*High-level policy depends on abstractions; details are injected.*
+_High-level policy depends on abstractions; details are injected._
 
 **Smells**
+
 - Business logic instantiates its collaborators: `requests.Session()`, `boto3.client(...)`, DB engines, `open(...)` on fixed paths inside domain functions.
 - Module-level singletons and globals imported by domain code; reads of `os.environ` deep inside logic.
 - Hidden inputs: `datetime.now()`, `random`, `uuid4()` inline.
 - Tests rely heavily on `mock.patch("module.path.Thing")`: a strong sign the dependency should be a parameter.
 - Domain package imports from infrastructure/framework packages (wrong direction).
 
-**Fix**: constructor or parameter injection, typed against a `Protocol`. Keep behaviour identical by defaulting to the current concrete implementation at the *composition root* (main/app factory), not inside the domain.
+**Fix**: constructor or parameter injection, typed against a `Protocol`. Keep behaviour identical by defaulting to the current concrete implementation at the _composition root_ (main/app factory), not inside the domain.
 
 ```python
 class Clock(Protocol):

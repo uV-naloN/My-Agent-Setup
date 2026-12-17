@@ -1,6 +1,6 @@
 ---
 name: update-setup
-description: Sync this project's Claude setup (CLAUDE.md, .claude/settings.json, .claude/skills/) with the My-Agent-Setup GitHub repo using one explicit mode - push, pull or status. Run only when the user invokes /update-setup with a mode.
+description: Sync this project's Claude setup (.claude/settings.json, .claude/skills/) with the My-Agent-Setup GitHub repo using one explicit mode - push, pull or status. Run only when the user invokes /update-setup with a mode.
 argument-hint: push | pull | status
 disable-model-invocation: true
 ---
@@ -9,11 +9,10 @@ disable-model-invocation: true
 
 Keeps the Claude setup of **this project** in sync with [My-Agent-Setup](https://github.com/Vuthangvt1405/My-Agent-Setup) (`main`). It does not touch `~/.claude` or commit anything to this project's own git repo.
 
-| Project path | My-Agent-Setup path |
-|---|---|
-| `CLAUDE.md` | `CLAUDE.md` |
-| `.claude/settings.json` | `settings.json` |
-| `.claude/skills/` | `skills/` |
+| Project path            | My-Agent-Setup path |
+| ----------------------- | ------------------- |
+| `.claude/settings.json` | `settings.json`     |
+| `.claude/skills/`       | `skills/`           |
 
 Everything else (`launch.json`, `settings.local.json`, `.env*`, memory, sessions) is never synced.
 
@@ -36,7 +35,7 @@ Run `scripts/sync_setup.sh status`. Report the newest remote commit and either "
 
 1. Run `status` first. Files that exist only in the project's `.claude/skills/` will be **deleted** by pull (it mirrors the remote). If any exist, or project files differ, list them and ask the user to confirm before pulling.
 2. Run `scripts/sync_setup.sh pull`.
-3. Report the remote commit pulled and the files changed. Changes to `CLAUDE.md` and `settings.json` apply from the next session.
+3. Report the remote commit pulled and the files changed. Changes to `settings.json` apply from the next session.
 
 ## Push (project -> remote)
 
@@ -47,7 +46,6 @@ Run `scripts/sync_setup.sh status`. Report the newest remote commit and either "
    - New skill: `feat(skills): add <skill-name> skill`
    - Updated skill: `feat(skills): update <skill-name> skill (<short summary>)`
    - Settings: `chore(config): update settings.json (<setting>)`
-   - Rules: `docs(config): update CLAUDE.md (<short summary>)`
    - Several kinds at once: one message summarising them.
 5. Run `scripts/sync_setup.sh push "<message>"`. It commits to `main` and pushes.
 6. Report the pushed commit hash and message, the files changed, and the repo link.

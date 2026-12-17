@@ -9,11 +9,11 @@ The team works on short-lived feature branches off `dev`, keeps history linear w
 
 Pick the mode from the request:
 
-| Request | Mode |
-|---|---|
-| commit / push / branch / sync / PR / "ship it" | **A. Ship** (the full flow below, or only the asked-for step) |
-| review a PR or a diff | **B. Review**: follow [references/review-checklist.md](references/review-checklist.md) |
-| "what's our convention for…" | Answer from this file |
+| Request                                        | Mode                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| commit / push / branch / sync / PR / "ship it" | **A. Ship** (the full flow below, or only the asked-for step)                          |
+| review a PR or a diff                          | **B. Review**: follow [references/review-checklist.md](references/review-checklist.md) |
+| "what's our convention for…"                   | Answer from this file                                                                  |
 
 ## No co-author, no AI footer
 
@@ -42,12 +42,12 @@ Never add a `Co-Authored-By:` trailer, a "Generated with Claude Code" line, or a
 
 Examples:
 
-| Change | Message |
-|---|---|
-| New endpoint that refreshes JWTs | `feat(auth): implement refresh token endpoint` |
-| Null crash when cart is empty | `fix(cart): handle empty cart on checkout` |
-| EF migration adding an index | `feat(db): add index on orders.customer_id` |
-| Tests only | `test(chat): cover error banner on failed send` |
+| Change                           | Message                                         |
+| -------------------------------- | ----------------------------------------------- |
+| New endpoint that refreshes JWTs | `feat(auth): implement refresh token endpoint`  |
+| Null crash when cart is empty    | `fix(cart): handle empty cart on checkout`      |
+| EF migration adding an index     | `feat(db): add index on orders.customer_id`     |
+| Tests only                       | `test(chat): cover error banner on failed send` |
 
 ## A. Ship flow
 
@@ -91,12 +91,14 @@ git rebase dev
 Build and run the tests (`dotnet build`, `dotnet test`, or the project's equivalent). If they fail, fix failures caused by this change. If a failure clearly comes from `dev`, report it rather than patching around it. Don't open a PR on a red build unless the user says to (then mark the PR as draft and say why).
 
 Then do the two checks from the PR checklist on the diff, so the checkboxes are true:
+
 - **N+1**: look for EF queries inside loops, lazy-loaded navigation used in loops or `Select` projections, and missing `Include`/projection where related data is read.
 - **Indexes**: every new `Where`/`OrderBy`/join column on a large table, and every new FK, should have an index in the model or migration.
 
 ### 6. Database change? Tell the team
 
 EF Core migrations on parallel branches conflict constantly, so **any DB change must be announced to the whole team**. If the diff touches `Migrations/`, the `DbContext`, entity configuration, or the model snapshot:
+
 - Draft a short message for the team's common chat: what changed (tables/columns/indexes), the migration name, whether it's backward-compatible, and whether data is changed or dropped.
 - Data is backed up every **Wednesday and Saturday**. If the migration drops or rewrites data, include the date of the last backup (the latest Wed/Sat on or before today) and recommend applying it right after the next backup.
 - Put the migration under "Database schema / migration update" in the PR.
@@ -111,6 +113,7 @@ git push --force-with-lease origin <your-branch>  # after a rebase
 Force-push only with `--force-with-lease`, and only to the user's own feature branch, never to `dev` or `main`.
 
 Open the PR into `dev` with `gh pr create --base dev --head <branch> --title "<title>" --body-file <file>`. The title follows the commit convention (usually the main commit's subject). The body uses the template in [references/pr-template.md](references/pr-template.md), exactly, filled from the real diff:
+
 - **Objective** is 1–2 sentences on the problem solved, not a list of files.
 - Under **Key Changes**, keep only the bullets that apply and fill them with specifics. Remove the lines that don't apply rather than writing "N/A".
 - Tick a checklist item only if you actually did it in step 5. Leave unchecked what you couldn't verify, and say why.

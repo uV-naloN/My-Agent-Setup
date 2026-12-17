@@ -3,6 +3,7 @@
 Source: https://github.com/jendrikseipp/vulture
 
 ## Contents
+
 - How it works (and why it is wrong sometimes)
 - Command cheat sheet
 - Confidence values
@@ -14,9 +15,9 @@ Source: https://github.com/jendrikseipp/vulture
 
 ## How it works
 
-Vulture parses every given file with `ast`, records the names that are *defined* and the names that are *used*, and reports definitions whose name is never used. It **ignores scopes and only compares names**. Consequences:
+Vulture parses every given file with `ast`, records the names that are _defined_ and the names that are _used_, and reports definitions whose name is never used. It **ignores scopes and only compares names**. Consequences:
 
-- A method `save` is considered used if *anything* named `save` is used anywhere in the scanned files. So Vulture also has false **negatives**: a clean report does not prove there is no dead code.
+- A method `save` is considered used if _anything_ named `save` is used anywhere in the scanned files. So Vulture also has false **negatives**: a clean report does not prove there is no dead code.
 - Anything used only by name-as-string, by a framework, or from files you did not pass in is reported as unused (false positive).
 - Unreachable code is found after `return`, `break`, `continue`, `raise`, and under unsatisfiable `if`/`while` conditions.
 
@@ -43,22 +44,22 @@ Exclude patterns are matched against **absolute paths**.
 
 ## Confidence values
 
-| Code type | Confidence |
-|---|---|
-| function/method/class argument, unreachable code | 100% |
-| import | 90% |
-| attribute, class, function, method, property, variable | 60% |
+| Code type                                              | Confidence |
+| ------------------------------------------------------ | ---------- |
+| function/method/class argument, unreachable code       | 100%       |
+| import                                                 | 90%        |
+| attribute, class, function, method, property, variable | 60%        |
 
-100% means certain *within the analysed files*. Values below 100% are rough estimates based only on the kind of code.
+100% means certain _within the analysed files_. Values below 100% are rough estimates based only on the kind of code.
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | No dead code found |
-| 1 | Invalid input (file missing, syntax error, wrong encoding) |
-| 2 | Invalid command line arguments |
-| 3 | Dead code found |
+| Code | Meaning                                                    |
+| ---- | ---------------------------------------------------------- |
+| 0    | No dead code found                                         |
+| 1    | Invalid input (file missing, syntax error, wrong encoding) |
+| 2    | Invalid command line arguments                             |
+| 3    | Dead code found                                            |
 
 Exit code 3 is the normal "findings" result, not a crash.
 
@@ -72,7 +73,8 @@ Exit code 3 is the normal "findings" result, not a crash.
    Greeter.greet            # called via getattr in cli.py
    ```
 
-   Add a short comment per entry saying *why* it is used; future maintainers need the reason.
+   Add a short comment per entry saying _why_ it is used; future maintainers need the reason.
+
 2. **Underscore prefix / `del`** for arguments and tuple parts that must exist but are unused: `def handler(_event, ctx)`, `_x, y = pos()`, or `del event` in the body.
 3. **`--ignore-decorators`** for registration decorators (`@app.route`, `@celery.task`). Note `@foo.bar(x)` is simplified to `@foo.bar`.
 4. **`--ignore-names`** for naming conventions (`visit_*`, `test_*`).
@@ -116,7 +118,7 @@ sort_by_size = true
 ```yaml
 repos:
   - repo: https://github.com/jendrikseipp/vulture
-    rev: "v2.3"   # or any later version; pin to the version the project installs
+    rev: 'v2.3' # or any later version; pin to the version the project installs
     hooks:
       - id: vulture
 ```

@@ -3,6 +3,7 @@
 Use this instead of Steps 1–4 when the user says a ticket or epic is finished ("it's merged", "move it to done", "close the epic"). Take their word that it's done; don't re-check git.
 
 **Command form:** `/jira-story-writer done [ticket ids or epic]`. When the skill's arguments start with `done`, run this mode, never Steps 1–4.
+
 - `/jira-story-writer done SS-1 PCD-3`: mark those tickets Done, then close any epic whose tickets are now all Done.
 - `/jira-story-writer done 01-sqlite-storage` (or the epic's prefix, `SS`): mark every ticket in that epic Done and close it.
 - `/jira-story-writer done` with nothing after it: list the open epics in `docs/tasks/` with each ticket's status, and ask which tickets or epic are done.

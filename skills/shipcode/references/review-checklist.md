@@ -30,18 +30,18 @@ These break `dev` for the whole team, so they come first:
 
 ## Common code structure (what "good" looks like)
 
-| Area | Expect |
-|---|---|
-| **Clean Architecture** | Domain (entities, rules) has no dependencies; Application (use cases, DTOs, validators, interfaces); Infrastructure (EF Core, external services); API (controllers/endpoints, middleware). Dependencies point inward; controllers stay thin. |
-| **Middleware** | Cross-cutting concerns (logging, correlation id, auth, exception handling) live in middleware, not repeated in controllers. Pipeline order is correct. |
-| **Global Exception Handling** | One global handler maps exceptions to the standard error response; controllers don't use try/catch just to shape errors; no stack traces leak to clients. |
-| **API Response** | Every endpoint returns the team's standard response/envelope and error shape, with correct HTTP status codes. |
-| **Pagination** | List endpoints are paged (page/pageSize, or a cursor) with a max page size, a stable `OrderBy`, and the total count where the UI needs it. No unbounded `ToListAsync()` on tables that grow. |
-| **DTO** | Entities never cross the API boundary. Request DTOs hold only fields the client may set (no mass assignment of `Id`, `Role`, prices). |
-| **Mapper** | Mapping is done the project's agreed way (one library or manual mappers), in one place, not inline in controllers. |
-| **FluentValidation** | Each request DTO has a validator; rules match the DB constraints (lengths, required fields); no validation duplicated in controllers. |
-| **DbContext** | Scoped lifetime; accessed through the Infrastructure layer; `AsNoTracking` for reads; projections instead of loading whole graphs; no N+1 (queries in loops, lazy loading in projections); indexes for new filter/join columns; async all the way with `CancellationToken`. |
-| **Unit Test** | New logic has unit tests, positive and negative cases; names describe behavior; integration tests for queries and migrations where it matters; all tests pass. |
+| Area                          | Expect                                                                                                                                                                                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Clean Architecture**        | Domain (entities, rules) has no dependencies; Application (use cases, DTOs, validators, interfaces); Infrastructure (EF Core, external services); API (controllers/endpoints, middleware). Dependencies point inward; controllers stay thin.                                |
+| **Middleware**                | Cross-cutting concerns (logging, correlation id, auth, exception handling) live in middleware, not repeated in controllers. Pipeline order is correct.                                                                                                                      |
+| **Global Exception Handling** | One global handler maps exceptions to the standard error response; controllers don't use try/catch just to shape errors; no stack traces leak to clients.                                                                                                                   |
+| **API Response**              | Every endpoint returns the team's standard response/envelope and error shape, with correct HTTP status codes.                                                                                                                                                               |
+| **Pagination**                | List endpoints are paged (page/pageSize, or a cursor) with a max page size, a stable `OrderBy`, and the total count where the UI needs it. No unbounded `ToListAsync()` on tables that grow.                                                                                |
+| **DTO**                       | Entities never cross the API boundary. Request DTOs hold only fields the client may set (no mass assignment of `Id`, `Role`, prices).                                                                                                                                       |
+| **Mapper**                    | Mapping is done the project's agreed way (one library or manual mappers), in one place, not inline in controllers.                                                                                                                                                          |
+| **FluentValidation**          | Each request DTO has a validator; rules match the DB constraints (lengths, required fields); no validation duplicated in controllers.                                                                                                                                       |
+| **DbContext**                 | Scoped lifetime; accessed through the Infrastructure layer; `AsNoTracking` for reads; projections instead of loading whole graphs; no N+1 (queries in loops, lazy loading in projections); indexes for new filter/join columns; async all the way with `CancellationToken`. |
+| **Unit Test**                 | New logic has unit tests, positive and negative cases; names describe behavior; integration tests for queries and migrations where it matters; all tests pass.                                                                                                              |
 
 ## Review output format
 
@@ -49,15 +49,19 @@ These break `dev` for the whole team, so they come first:
 **Verdict:** Blocking issues / Changes suggested / Looks good
 
 ### Critical
+
 - `path/File.cs:42` — <problem>. Fix: <suggestion>.
 
 ### Convention
+
 - …
 
 ### Naming
+
 - …
 
 ### Nice to have
+
 - …
 ```
 

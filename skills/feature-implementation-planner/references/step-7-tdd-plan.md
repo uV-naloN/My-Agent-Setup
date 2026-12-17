@@ -1,6 +1,6 @@
 ## Step 7 — TDD test plan (positive baseline + all negative cases)
 
-Tests are written **first** when implementation starts (Red → Green → Refactor). In plan mode you only *describe* them. List groups in the order they should be written: start with the simplest test that forces the core behavior to exist, then add the rules one by one.
+Tests are written **first** when implementation starts (Red → Green → Refactor). In plan mode you only _describe_ them. List groups in the order they should be written: start with the simplest test that forces the core behavior to exist, then add the rules one by one.
 
 ### Test groups: one baseline, every way it can fail
 
@@ -8,20 +8,20 @@ Don't trust a single positive/negative pair. A rule usually breaks in several wa
 
 1. **Baseline positive (✅)**: the valid case. Every test in the group shares this setup.
 2. **Edge positives (✅, optional)**: other inputs that must still succeed, such as an exact boundary, input normalization (trimmed or lowercase), or an optional field that is absent.
-3. **Negatives (❌), as many as needed to cover all the ways the rule can fail.** Each negative changes **exactly one condition** from the baseline. Because only one thing differs, each test proves that *that* condition causes the failure; changing two things at once hides which one mattered.
+3. **Negatives (❌), as many as needed to cover all the ways the rule can fail.** Each negative changes **exactly one condition** from the baseline. Because only one thing differs, each test proves that _that_ condition causes the failure; changing two things at once hides which one mattered.
 
 To find all the negatives, go through this checklist for each rule. Skip only the items that are truly impossible for that rule:
 
-| Category | Typical negative cases |
-|---|---|
-| Missing / empty | null, absent field, empty string, whitespace only, empty list |
-| Format & size | too long, too short, wrong type, invalid characters, wrong enum value |
-| Boundaries | just past min/max, just past a date limit, zero, negative numbers |
-| Existence | id/code does not exist, soft-deleted, belongs to another tenant |
-| State | every disallowed status, not just one (e.g. PAID **and** CANCELLED **and** SHIPPED) |
-| Business rules | each rule separately (expired, inactive, limit reached, minimum not met) |
-| Conflicts & concurrency | duplicate (unique constraint), stale version (optimistic lock), double submit |
-| Security | from Step 5: no/expired/malformed token, other user's resource, missing role, mass-assignment fields, injection payloads, rate limit exceeded, leaked fields in the response |
+| Category                | Typical negative cases                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing / empty         | null, absent field, empty string, whitespace only, empty list                                                                                                                |
+| Format & size           | too long, too short, wrong type, invalid characters, wrong enum value                                                                                                        |
+| Boundaries              | just past min/max, just past a date limit, zero, negative numbers                                                                                                            |
+| Existence               | id/code does not exist, soft-deleted, belongs to another tenant                                                                                                              |
+| State                   | every disallowed status, not just one (e.g. PAID **and** CANCELLED **and** SHIPPED)                                                                                          |
+| Business rules          | each rule separately (expired, inactive, limit reached, minimum not met)                                                                                                     |
+| Conflicts & concurrency | duplicate (unique constraint), stale version (optimistic lock), double submit                                                                                                |
+| Security                | from Step 5: no/expired/malformed token, other user's resource, missing role, mass-assignment fields, injection payloads, rate limit exceeded, leaked fields in the response |
 
 ### Format for each group
 
@@ -51,6 +51,7 @@ Baseline: [shared setup in code terms: fixtures, seeded rows, scripted model]
 Put security tests in their own groups (e.g. "Group S1 — Authentication"). This keeps them visible and makes it easy to check that every Step 5 risk has a test.
 
 Guidelines:
+
 - Every negative's Assert should state the response **and** that nothing changed (no DB write, total unchanged). A rejected request that still writes data is a real bug that "returns 422" alone won't catch.
 - Include schema-level rules from Step 3 (unique constraints, FK integrity, optimistic-lock conflicts, cascades). These usually need integration tests against a real or test-container DB.
 - State the test level for each group, following the codebase's existing test style from Step 2. Security tests for authentication and authorization should go through the real HTTP/security layer (API tests), because mocks can bypass the filters you are trying to test.
