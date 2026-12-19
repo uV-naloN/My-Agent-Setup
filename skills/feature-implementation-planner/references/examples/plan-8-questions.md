@@ -26,10 +26,10 @@ _(In the plan file this sits right under §1 Requirement, so the user answers it
 
 **Your decision.** Which matters more here: helping the customer, or hiding which codes exist?
 
-| Option          | You get                    | Cost                          |
-| --------------- | -------------------------- | ----------------------------- |
-| Separate errors | Customers know what to do  | Real codes can be discovered  |
-| One error       | Codes stay hidden          | More confusion and support    |
+| Option          | You get                   | Cost                         |
+| --------------- | ------------------------- | ---------------------------- |
+| Separate errors | Customers know what to do | Real codes can be discovered |
+| One error       | Codes stay hidden         | More confusion and support   |
 
 **Recommendation: one generic error.** Guessed codes cost money. A rate limit slows guessing but does not stop it.
 

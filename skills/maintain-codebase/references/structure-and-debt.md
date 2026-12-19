@@ -1,6 +1,7 @@
 # Folder structure and tech debt reference
 
 ## Contents
+
 - Part A - Tech debt: categories and how to find them
 - Part A - Rating and prioritising
 - Part B - Size limits: folder width, Rule of Three, depth cap
@@ -18,22 +19,22 @@ Tech debt is anything that makes the next change slower, riskier or harder to un
 
 ### Categories and detection
 
-| Category | What to look for | Quick search |
-|---|---|---|
-| Deferred work | `TODO`, `FIXME`, `HACK`, `XXX`, "temporary", "workaround" | `grep -rnE "TODO|FIXME|HACK|XXX|temporary|workaround" --include="*.py"` |
-| Duplication | Same logic copy-pasted in several places, parallel `if/elif` ladders | noticed while grepping usages; `ruff` / `pylint --disable=all --enable=duplicate-code` if available |
-| Complexity | Very long functions/classes/files, deep nesting, many parameters | `wc -l` sorted; `ruff check --select C901,PLR0912,PLR0913,PLR0915` if ruff is present |
-| Unclear code | Names like `data`, `tmp`, `x`, `mgr`; magic numbers; whole workflow in one function | reading during triage |
-| Error handling | Bare `except:`, `except Exception: pass`, swallowed errors, errors logged and ignored | `grep -rnE "except( Exception)?:\s*$" -A1 --include="*.py"` |
-| Typing gaps | Public functions without type hints, widespread `Any`, many `# type: ignore` | `grep -rn "type: ignore" --include="*.py" \| wc -l` |
-| Suppressed checks | `# noqa`, `# pylint: disable`, skipped/xfail tests without a reason | `grep -rnE "noqa|pylint: disable|pytest.mark.skip|xfail" --include="*.py"` |
-| Test debt | Modules with no tests, tests that only patch everything, slow or flaky tests | compare `src/` tree to `tests/` tree; coverage report if available |
-| Dependency debt | Unpinned or very old dependencies, unused dependencies, deprecated APIs, deprecation warnings in the test output | read `pyproject.toml`/`requirements*.txt`; warnings summary from pytest |
-| Config / secrets | Hard-coded URLs, credentials, paths, environment-specific values in code | `grep -rnE "(password|secret|api_key|token)\s*=" --include="*.py"` |
-| Coupling | Circular imports, imports inside functions to dodge cycles, domain code importing infrastructure | `grep -rnE "^\s+(from|import) " --include="*.py"` (indented imports) |
-| Compatibility leftovers | Shims for Python versions no longer supported, feature flags that are always on/off, deprecated aliases | `grep -rnE "sys.version_info|six\.|__future__" --include="*.py"` |
-| Structure | See Part B | - |
-| Docs drift | README/docstrings that describe removed or renamed things | noticed during dead-code removal |
+| Category                | What to look for                                                                                                 | Quick search                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------ | ----------------------------- | --------- | ------------------------------ |
+| Deferred work           | `TODO`, `FIXME`, `HACK`, `XXX`, "temporary", "workaround"                                                        | `grep -rnE "TODO                                                                                    | FIXME                                           | HACK                           | XXX                           | temporary | workaround" --include="\*.py"` |
+| Duplication             | Same logic copy-pasted in several places, parallel `if/elif` ladders                                             | noticed while grepping usages; `ruff` / `pylint --disable=all --enable=duplicate-code` if available |
+| Complexity              | Very long functions/classes/files, deep nesting, many parameters                                                 | `wc -l` sorted; `ruff check --select C901,PLR0912,PLR0913,PLR0915` if ruff is present               |
+| Unclear code            | Names like `data`, `tmp`, `x`, `mgr`; magic numbers; whole workflow in one function                              | reading during triage                                                                               |
+| Error handling          | Bare `except:`, `except Exception: pass`, swallowed errors, errors logged and ignored                            | `grep -rnE "except( Exception)?:\s*$" -A1 --include="*.py"`                                         |
+| Typing gaps             | Public functions without type hints, widespread `Any`, many `# type: ignore`                                     | `grep -rn "type: ignore" --include="*.py" \| wc -l`                                                 |
+| Suppressed checks       | `# noqa`, `# pylint: disable`, skipped/xfail tests without a reason                                              | `grep -rnE "noqa                                                                                    | pylint: disable                                 | pytest.mark.skip               | xfail" --include="\*.py"`     |
+| Test debt               | Modules with no tests, tests that only patch everything, slow or flaky tests                                     | compare `src/` tree to `tests/` tree; coverage report if available                                  |
+| Dependency debt         | Unpinned or very old dependencies, unused dependencies, deprecated APIs, deprecation warnings in the test output | read `pyproject.toml`/`requirements*.txt`; warnings summary from pytest                             |
+| Config / secrets        | Hard-coded URLs, credentials, paths, environment-specific values in code                                         | `grep -rnE "(password                                                                               | secret                                          | api_key                        | token)\s*=" --include="*.py"` |
+| Coupling                | Circular imports, imports inside functions to dodge cycles, domain code importing infrastructure                 | `grep -rnE "^\s+(from                                                                               | import) " --include="\*.py"` (indented imports) |
+| Compatibility leftovers | Shims for Python versions no longer supported, feature flags that are always on/off, deprecated aliases          | `grep -rnE "sys.version_info                                                                        | six\.                                           | **future**" --include="\*.py"` |
+| Structure               | See Part B                                                                                                       | -                                                                                                   |
+| Docs drift              | README/docstrings that describe removed or renamed things                                                        | noticed during dead-code removal                                                                    |
 
 Report secrets found in code to the user prominently, at the top of the report, not as an ordinary row.
 
@@ -43,6 +44,7 @@ Capture the context at the moment you see the problem; it is expensive to recons
 
 ```markdown
 ### <short title>
+
 - Where: `path/to/file.py:120-164`, function/class name
 - Category: <from the table above>
 - What this code is for: its role in the system, 1-2 sentences
@@ -71,11 +73,11 @@ Group repeated instances ("bare except in 14 places, e.g. a.py:10, b.py:88") ins
 
 Three measurable rules. They turn "this folder feels messy" into a number you can report, and they apply both to the review and to any folder you create or fill.
 
-| Rule | Limit | Why |
-|---|---|---|
-| **Folder width (7 ± 2)** | Aim for 5-9 entries per folder (modules + subfolders, not counting `__init__.py`, `__pycache__`, `py.typed`). Over ~10-12 is a finding. | A developer can take in 5-9 items at a glance, without scrolling and without losing track of what the folder is for. Past ~10-12 the listing stops showing the architecture, and people fall back on fuzzy file search. |
-| **Rule of Three (when to split)** | Make a subfolder only when at least 3 files share a distinct sub-domain or responsibility. Never a subfolder for 1 or 2 files. | Splitting earlier adds a navigation tax: clicking through a folder to reach a single file, and a longer import, for no gain in clarity. |
-| **Depth cap** | At most 3, at most 4, levels below the root package (`pkg/a/b/c/module.py` is 3). | Deep paths hide where responsibilities live and make every import statement noisy. |
+| Rule                              | Limit                                                                                                                                   | Why                                                                                                                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Folder width (7 ± 2)**          | Aim for 5-9 entries per folder (modules + subfolders, not counting `__init__.py`, `__pycache__`, `py.typed`). Over ~10-12 is a finding. | A developer can take in 5-9 items at a glance, without scrolling and without losing track of what the folder is for. Past ~10-12 the listing stops showing the architecture, and people fall back on fuzzy file search. |
+| **Rule of Three (when to split)** | Make a subfolder only when at least 3 files share a distinct sub-domain or responsibility. Never a subfolder for 1 or 2 files.          | Splitting earlier adds a navigation tax: clicking through a folder to reach a single file, and a longer import, for no gain in clarity.                                                                                 |
+| **Depth cap**                     | At most 3, at most 4, levels below the root package (`pkg/a/b/c/module.py` is 3).                                                       | Deep paths hide where responsibilities live and make every import statement noisy.                                                                                                                                      |
 
 How they work together:
 
@@ -146,11 +148,11 @@ Rough guide: **low cost** = up to roughly 10-15 files, internal only, all refere
 
 ### Worked verdict examples
 
-- *`utils.py` (400 lines) holds date helpers, string helpers and an HTTP retry wrapper; imported from 9 internal modules; tests cover it.* Benefit: clear. Cost: low. → **Optimize now**: split into `dates.py`, `text.py`, `http_retry.py`, update 9 imports.
-- *Application grouped by layer with 120 modules; features are scattered; three teams have open branches.* Benefit: high. Cost: high. → **Optimize later**: migration plan, one feature per PR, starting with the least active area.
-- *Library where `mylib.core.parser` would read better as `mylib.parsing`.* Public path. → **Optimize later** with a re-export and deprecation warning, only if the user wants it.
-- *Small service, 15 modules in one flat package, consistent naming.* Benefit: cosmetic. → **Leave as is**.
-- *`legacy/` package where dead-code removal left one 20-line module.* → **Optimize now**: move the module next to its only caller, delete the package.
+- _`utils.py` (400 lines) holds date helpers, string helpers and an HTTP retry wrapper; imported from 9 internal modules; tests cover it._ Benefit: clear. Cost: low. → **Optimize now**: split into `dates.py`, `text.py`, `http_retry.py`, update 9 imports.
+- _Application grouped by layer with 120 modules; features are scattered; three teams have open branches._ Benefit: high. Cost: high. → **Optimize later**: migration plan, one feature per PR, starting with the least active area.
+- _Library where `mylib.core.parser` would read better as `mylib.parsing`._ Public path. → **Optimize later** with a re-export and deprecation warning, only if the user wants it.
+- _Small service, 15 modules in one flat package, consistent naming._ Benefit: cosmetic. → **Leave as is**.
+- _`legacy/` package where dead-code removal left one 20-line module._ → **Optimize now**: move the module next to its only caller, delete the package.
 
 ### Writing an "optimize later" migration plan
 

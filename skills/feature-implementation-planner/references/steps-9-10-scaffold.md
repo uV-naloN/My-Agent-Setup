@@ -26,7 +26,7 @@ Re-read the plan file from disk first, and build from **its latest version** (wi
 - **Not-implemented errors**, by language: Java/Kotlin `throw new UnsupportedOperationException("TODO: ...")`, C# `throw new NotImplementedException()`, TypeScript `throw new Error("Not implemented: ...")`, Python `raise NotImplementedError("...")`, Go `panic("not implemented: ...")`.
 - **Tests are Red on purpose.** Each test method body contains the planned Act and Assert as comments (no group or AC numbers), and then fails explicitly: `fail("TODO: not implemented")`, `assert False`, `expect.fail(...)`, or `t.Fatal(...)`. Don't skip or disable them, because skipped tests look green and hide missing work. Keep the shared baseline setup as a TODO in the group's setup method.
 - **Follow the Step 2 patterns exactly**: same folders, naming, annotations, dependency injection style, and error types.
-- **It must compile/build.** Run the project's compile or type-check (`mvn -q compile test-compile`, `tsc --noEmit`, `go build ./...`, `dotnet build`, `python -m compileall`). If it doesn't compile, fix the scaffold, not by adding logic. Running the test suite is fine: every new test should fail, and every existing test should still pass.
+- **It must compile/build.** Run the project's compile or type-check (`mvn -q compile test-compile`, `tsc --noEmit`, `go build ./...`, `dotnet build`, `python -m compileall`). If it doesn't compile, fix the scaffold, not by adding logic. Then run only the affected test files, one at a time: every new test should fail, and every existing test in those files should still pass (see "Keep it easy, simple and fast" in SKILL.md).
 - **Still not allowed:** running migrations, writing to any database, installing new dependencies (if one is needed, ask first), `git commit`/`push`, or editing files outside the "Files affected" list. If a file not on the list must change for the build to compile, stop and ask.
 
 ### Scaffold report
@@ -58,7 +58,7 @@ Compare the scaffold against the approved plan, and report each check as ✅ or 
 | V6  | Every planned test exists, with the exact name, and the count matches Step 7                                                                                | list test methods vs plan; report "planned N / found N"     |
 | V7b | **No plan references in code**: no AC/SEC/group numbers, ticket ids, `§` sections, or `docs/` paths in any added line                                       | the grep in SKILL.md "No plan or ticket references in code" |
 | V7  | **No logic leaked**: new method bodies only contain TODOs + not-implemented errors; no conditionals, queries, or calculations                               | `git diff` review of new method bodies                      |
-| V8  | Build passes; new tests fail; existing tests still pass                                                                                                     | the command outputs from Step 9                             |
+| V8  | Build passes; new tests fail; existing tests in the files run still pass (name what was not run)                                                            | the command outputs from Step 9                             |
 
 If any check is ❌, fix the scaffold (never by adding logic) and re-run the checks before showing the user.
 
