@@ -6,7 +6,7 @@ description: Sync this project's Codex setup (.codex/config.toml and .codex/hook
 
 # Update Setup - Project <-> My-Agent-Setup
 
-Keeps the Codex setup of **this project** in sync with [My-Agent-Setup](https://github.com/Vuthangvt1405/My-Agent-Setup) (`main`). It does not touch `~/.codex` or commit anything to this project's own git repo.
+Keeps the Codex setup of **this project** in sync with [My-Agent-Setup](https://github.com/uV-naloN/My-Agent-Setup) (`main`). It does not touch `~/.codex` or commit anything to this project's own git repo.
 
 | Project path            | My-Agent-Setup path |
 | --- | --- |

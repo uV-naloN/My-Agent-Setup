@@ -3,7 +3,7 @@
 # Usage: sync_setup.sh status|pull|push "<commit message>"
 set -euo pipefail
 
-REPO_URL="https://github.com/Vuthangvt1405/My-Agent-Setup.git"
+REPO_URL="https://github.com/uV-naloN/My-Agent-Setup.git"
 BRANCH="main"
 CLONE_DIR="${MY_AGENT_SETUP_DIR:-$HOME/.cache/my-agent-setup}"
 PROJECT_ROOT="$(git rev-parse --show-toplevel)"
