@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-# Sync this project's Codex setup with the My-Agent-Setup GitHub repo.
+# Sync this project's Claude setup with the My-Agent-Setup GitHub repo.
 # Usage: sync_setup.sh status|pull|push "<commit message>"
 set -euo pipefail
 
-REPO_URL="https://github.com/uV-naloN/My-Agent-Setup.git"
+REPO_URL="https://github.com/Vuthangvt1405/My-Agent-Setup.git"
 BRANCH="main"
 CLONE_DIR="${MY_AGENT_SETUP_DIR:-$HOME/.cache/my-agent-setup}"
 PROJECT_ROOT="$(git rev-parse --show-toplevel)"
 
 # project path -> path in My-Agent-Setup
 MAPPINGS=(
-  ".codex/config.toml:config.toml"
-  ".codex/hooks.json:hooks.json"
-  ".agents/skills/:skills/"
+  ".claude/settings.json:settings.json"
+  ".claude/skills/:skills/"
 )
 
 prepare_clone() {
@@ -25,8 +24,7 @@ prepare_clone() {
   fi
   git -C "$CLONE_DIR" fetch -q origin "$BRANCH"
   git -C "$CLONE_DIR" checkout -q "$BRANCH"
-  git -C "$CLONE_DIR" merge -q --ff-only "origin/$BRANCH"
-  [ "$(git -C "$CLONE_DIR" rev-parse HEAD)" = "$(git -C "$CLONE_DIR" rev-parse "origin/$BRANCH")" ] || { echo "Local commits in cache"; exit 1; }
+  git -C "$CLONE_DIR" reset -q --hard "origin/$BRANCH"
 }
 
 copy_entries() { # $1 = direction: to-remote | to-project
@@ -69,7 +67,7 @@ case "${1:-status}" in
     message="${2:?commit message required}"
     prepare_clone
     copy_entries to-remote
-    git -C "$CLONE_DIR" add -A -- config.toml hooks.json skills
+    git -C "$CLONE_DIR" add -A -- settings.json skills
     if git -C "$CLONE_DIR" diff --cached --quiet; then echo "NOTHING TO PUSH"; exit 0; fi
     git -C "$CLONE_DIR" diff --cached --stat
     git -C "$CLONE_DIR" commit -q -m "$message"

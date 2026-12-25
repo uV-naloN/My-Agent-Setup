@@ -1,4 +1,10 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {
@@ -12,5 +18,11 @@
         ]
       }
     ]
-  }
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "low"
+    }
+  },
+  "advisorModel": "fable"
 }

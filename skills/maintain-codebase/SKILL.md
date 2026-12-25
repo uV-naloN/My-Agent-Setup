@@ -134,7 +134,7 @@ Make the clean state stay clean, so the next run starts from signal rather than 
 
   Use 60 for manual maintenance passes; a higher value such as 80 suits automated gates, where false positives block people.
 
-- **Folder limits.** If the project's coding rules (`AGENTS.md` or a contributing guide) don't state them yet, _offer_ to add the three folder limits there (width 7 ± 2, Rule of Three, depth cap 3-4), so new files land in the right place between passes. Add them only on a yes.
+- **Folder limits.** If the project's coding rules (`CLAUDE.md` or a contributing guide) don't state them yet, _offer_ to add the three folder limits there (width 7 ± 2, Rule of Three, depth cap 3-4), so new files land in the right place between passes. Add them only on a yes.
 - **Automation.** If the repo already uses pre-commit or CI, _offer_ to add Vulture there (snippets in `references/vulture.md`). Do not add new infrastructure the user did not ask for.
 
 ## Phase 4 - SOLID review
