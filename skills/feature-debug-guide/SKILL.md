@@ -13,7 +13,7 @@ Turn "how does this feature behave when I use it?" into something the user can w
 - **Few breakpoints.** Ten at most, each on a line that is a real event in the lifecycle. If the user asks for "just the entry", give one.
 - **Verify before you cite.** Every `file:line` must come from a fresh `grep -n` or Read. Line numbers drift after edits.
 - **Read-mostly.** Debug log lines are the only code change, and only after the user asks for a trace. Never change behaviour. Do not commit.
-- No Claude attribution anywhere.
+- Omit automatic Codex attribution.
 
 ## Steps
 

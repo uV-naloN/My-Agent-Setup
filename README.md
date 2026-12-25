@@ -1,38 +1,7 @@
 # My-Agent-Setup
 
-My global Claude Code setup (`~/.claude`): settings and custom skills.
+Codex configuration and seven reusable skills. The repository mirrors the contents of a Codex configuration directory.
 
-## What's here
+For a project, copy `config.toml` and `hooks.json` into `.codex/` and copy `skills/` into `.agents/skills/`. For personal use, copy all three into `~/.codex/`. Merge existing files first to preserve local settings. Review the SessionStart hook before enabling it. It runs `gh-axi` with a ten-second timeout and requires that executable on PATH.
 
-| Path | What it is |
-|---|---|
-| `settings.json` | Global settings: model, effort level, no commit/PR attribution, SessionStart hook (`gh-axi`) |
-| `skills/feature-explainer/` | Guides a developer step by step through an existing feature (request DTO -> flow -> response DTO), one idea per turn with a check question, adapting to their answers |
-| `skills/feature-implementation-planner/` | Plan → scaffold → verify workflow for new features (US/AC, schema, DTOs, OWASP review, TDD test tables) |
-
-Not tracked (see `.gitignore`): login credentials, chat history, sessions, caches, and skills synced from claude.ai.
-
-## Install on a new machine
-
-```bash
-git clone https://github.com/Vuthangvt1405/My-Agent-Setup.git ~/.claude
-```
-
-If `~/.claude` already exists:
-
-```bash
-cd ~/.claude
-git init
-git remote add origin https://github.com/Vuthangvt1405/My-Agent-Setup.git
-git fetch origin
-git checkout -f -B main origin/main
-```
-
-## Update
-
-```bash
-cd ~/.claude
-git add -A
-git commit -m "Update setup"
-git push
-```
+Use `$update-setup status` from a configured project to compare with main. Pull and push mirror the project skills directory. Keep credentials, local environments, and project-specific AGENTS.md instructions outside this repository. Model selection uses the user's Codex defaults.

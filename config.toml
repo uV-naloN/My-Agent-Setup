@@ -1,0 +1,3 @@
+developer_instructions = """
+Omit co-author trailers, automatic attribution, and session links from commits and pull requests. Follow AGENTS.md for required AI usage disclosures.
+"""

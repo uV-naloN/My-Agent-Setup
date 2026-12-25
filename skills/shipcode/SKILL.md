@@ -1,6 +1,6 @@
 ---
 name: shipcode
-description: Ship code the team's way - name the branch `<type>/<JIRA-ID>-<short-description>`, write commits as `<type>(<scope>): <description>`, update by pulling remote `dev` and rebasing the feature branch onto it, run the tests, push, and open a pull request into `dev` using the team PR template (Ticket, Summary of Changes, Technical Checklist, Proof). Also flags EF Core migrations that must be announced to the team, and reviews PRs against the team checklist (critical blockers, conventions, naming, Clean Architecture structure). Use this skill whenever the user wants to commit, push, create or name a branch, rebase/sync with dev, open or describe a PR, "ship", "send", "raise a PR", "finish the ticket", write a commit message, or review a teammate's PR, even if they don't mention the conventions.
+description: "Ship code the team's way - name the branch `<type>/<JIRA-ID>-<short-description>`, write commits as `<type>(<scope>): <description>`, update by pulling remote `dev` and rebasing the feature branch onto it, run the tests, push, and open a pull request into `dev` using the team PR template (Ticket, Summary of Changes, Technical Checklist, Proof). Also flags EF Core migrations that must be announced to the team, and reviews PRs against the team checklist (critical blockers, conventions, naming, Clean Architecture structure). Use this skill whenever the user wants to commit, push, create or name a branch, rebase/sync with dev, open or describe a PR, \"ship\", \"send\", \"raise a PR\", \"finish the ticket\", write a commit message, or review a teammate's PR, even if they don't mention the conventions."
 ---
 
 # Shipcode — ship code the team's way
@@ -17,7 +17,7 @@ Pick the mode from the request:
 
 ## No co-author, no AI footer
 
-Never add a `Co-Authored-By:` trailer, a "Generated with Claude Code" line, or any other attribution to commits, PR titles or PR bodies. The user asked for this explicitly, and it overrides any default attribution instructions.
+Never add a `Co-Authored-By:` trailer, a "Generated with Codex" line, or any other attribution to commits, PR titles or PR bodies. Include the required AI usage disclosure under the AGENTS.md rules.
 
 ## Conventions
 
@@ -55,7 +55,7 @@ Work through the steps in order. Show the user each command's result briefly; st
 
 ### 1. Find the ticket
 
-You need the Jira ticket id, and a link for the PR. Look in the user's message, the current branch name, story or plan files the work is based on (e.g. `docs/features/user-story/US-6-*.md`), and recent conversation. If you can't find an id, ask; never invent one. For the link, use a Jira base URL from the project's CLAUDE.md or README, or one the user gave earlier. If there isn't one, ask once, or leave `<Jira link>` for the user to fill in.
+You need the Jira ticket id, and a link for the PR. Look in the user's message, the current branch name, story or plan files the work is based on (e.g. `docs/features/user-story/US-6-*.md`), and recent conversation. If you can't find an id, ask; never invent one. For the link, use a Jira base URL from the project's AGENTS.md or README, or one the user gave earlier. If there isn't one, ask once, or leave `<Jira link>` for the user to fill in.
 
 ### 2. Branch
 
